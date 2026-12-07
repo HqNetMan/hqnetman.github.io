@@ -1,0 +1,83 @@
+name: Build & deploy site
+
+# The repo holds SOURCES ONLY. The data JSON, covers and icons are generated
+# here at build time and shipped to GitHub Pages as an artifact — nothing
+# generated is ever committed. The HTTP response cache, the RAWG-id state and
+# the downloaded images persist between runs via actions/cache, which keeps
+# API key usage near zero (a nightly run usually makes ~0 external calls).
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "assets/**", "gamenetdb/**", "pipeline/**", "schema/**", ".github/workflows/**"]
+  schedule:
+    - cron: "30 3 * * *"   # nightly cache-first rebuild — only expired TTLs refetch
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Force full network refresh (--refresh)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore build cache (HTTP responses + RAWG state + images)
+        uses: actions/cache@v4
+        with:
+          path: |
+            pipeline/httpcache
+            pipeline/state
+            gamenetdb/assets/img
+          key: gdb-v1-${{ github.run_id }}
+          restore-keys: |
+            gdb-v1-
+
+      - name: Build database
+        env:
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}   # optional — the build works without it
+        run: |
+          ARGS=""
+          if [[ "${{ github.event.inputs.refresh }}" == "true" ]]; then
+            ARGS="--refresh"
+          fi
+          python3 pipeline/build_db.py $ARGS
+
+      - name: Validate
+        run: python3 pipeline/validate.py
+
+      - name: Assemble site (dist/)
+        run: |
+          mkdir -p dist
+          cp -r index.html assets gamenetdb dist/
+          touch dist/.nojekyll
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

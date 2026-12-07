@@ -1,0 +1,56 @@
+name: Add a game
+description: "Submit server data (domains / CIDRs / regions) for a game that our sources do not cover. A maintainer action will merge it into pipeline/overrides."
+title: "[Game] "
+labels: ["add-game"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Game name
+      description: Exact name (we will try RAWG and Steam to enrich it)
+      placeholder: e.g. Rocket League
+    validations:
+      required: true
+  - type: input
+    id: steam_appid
+    attributes:
+      label: Steam AppID (optional)
+      placeholder: e.g. 252950
+    validations:
+      required: false
+  - type: textarea
+    id: domains
+    attributes:
+      label: Server domains
+      description: One per line. Wildcards allowed.
+      placeholder: |
+        *.rocketleague.com
+        api.psyonix.com
+    validations:
+      required: false
+  - type: textarea
+    id: cidrs
+    attributes:
+      label: CIDR ranges
+      description: One per line (IPv4 or IPv6), with the owning ASN/organization if known.
+      placeholder: |
+        34.194.0.0/16 (AWS)
+        185.30.16.0/22
+    validations:
+      required: false
+  - type: textarea
+    id: regions
+    attributes:
+      label: Server regions / POPs (optional)
+      placeholder: e.g. EU-West, US-East, Asia
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Where did this data come from? Links required (official status page, docs, wiki...).
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

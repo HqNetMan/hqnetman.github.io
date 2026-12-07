@@ -1,0 +1,35 @@
+name: Validate
+
+on:
+  pull_request:
+    paths: ["gamenetdb/**", "pipeline/**", "schema/**"]
+  workflow_dispatch: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            pipeline/httpcache
+            pipeline/state
+            gamenetdb/assets/img
+          key: gdb-v1-${{ github.run_id }}
+          restore-keys: |
+            gdb-v1-
+
+      - name: Build database (cache-first)
+        env:
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
+        run: python3 pipeline/build_db.py
+
+      - name: Validate
+        run: python3 pipeline/validate.py
