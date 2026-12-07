@@ -607,10 +607,12 @@ def apply_overrides(games: list[dict]) -> list[dict]:
     return games
 
 
-def load_seed() -> list[dict]:
-    """Seed games + community submissions from scripts/overrides/user-submissions/*.json."""
+def load_seed() -> tuple[list[dict], list[dict]]:
+    """Seed games + community submissions from pipeline/overrides/user-submissions/*.json.
+    Submission files carry either {"games": [...]} (new games) or {"edits": [...]} (patches)."""
     seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
     games = list(seed.get("games", []))
+    edits: list[dict] = []
     subs_dir = pathlib.Path(__file__).resolve().parent / "overrides" / "user-submissions"
     if subs_dir.exists():
         for f in sorted(subs_dir.glob("*.json")):
@@ -620,15 +622,68 @@ def load_seed() -> list[dict]:
                     entry.setdefault("server_source", "custom")
                     games.append(entry)
                     print(f"  [submission] merged {entry.get('name')} ({f.name})")
+                for e in data.get("edits", []):
+                    edits.append(e)
+                    print(f"  [submission] queued edit for {e.get('match')} ({f.name})")
             except Exception as e:  # noqa: BLE001
                 warn(f"submission {f.name} parse failed: {e}")
-    return games
+    return games, edits
 
 
 # ----------------------------------------------------------------------------- main
+def match_game(games: list[dict], match: dict) -> dict | None:
+    for g in games:
+        if match.get("slug") and g["slug"] == match["slug"]:
+            return g
+        if match.get("steam_appid") and g.get("steam_appid") == match["steam_appid"]:
+            return g
+        if match.get("rawg_id") and g.get("rawg_id") == match["rawg_id"]:
+            return g
+    return None
+
+
+def apply_edits(games: list[dict], edits: list[dict]) -> list[dict]:
+    """Community corrections from the 'Edit game information' issue form.
+    Each edit: match (slug/appid) + set (deep-merged) + append (list extensions)."""
+    if not edits:
+        return games
+    for e in edits:
+        target = match_game(games, e.get("match") or {})
+        if not target:
+            warn(f"community edit matched nothing: {e.get('match')}")
+            continue
+        deep_merge(target, e.get("set") or {})
+        for path, items in (e.get("append") or {}).items():
+            node = target
+            keys = path.split(".")
+            for k in keys[:-1]:
+                nxt = node.get(k)
+                if not isinstance(nxt, dict):
+                    nxt = {}
+                    node[k] = nxt
+                node = nxt
+            lst = node.setdefault(keys[-1], [])
+            if not isinstance(lst, list):
+                warn(f"community edit: {path} is not a list")
+                continue
+            hosts = {d.get("host") for d in lst if isinstance(d, dict)} if keys[-1] == "domains" else None
+            for it in items:
+                if hosts is not None and isinstance(it, dict) and it.get("host") in hosts:
+                    continue  # already documented
+                lst.append(it)
+        via = (e.get("meta") or {}).get("via") or "community-edit"
+        target.setdefault("sources", []).append({"type": "community-edit", "url": via})
+        sv = target.get("servers") or {}
+        if isinstance(sv, dict):
+            note = f"Community correction queued via {via} (pending maintainer review)."
+            sv["notes"] = ((sv.get("notes") or "") + " " + note).strip()
+        print(f"  [edit] applied to {target['slug']} ({via})")
+    return games
+
+
 def main():
     force = "--refresh" in sys.argv
-    seed_games = load_seed()
+    seed_games, seed_edits = load_seed()
     rawg_key = os.environ.get("RAWG_API_KEY", "").strip()
     rawg_state = load_rawg_state()
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -736,6 +791,7 @@ def main():
         save_rawg_state(rawg_state)
 
     games = apply_overrides(games)
+    games = apply_edits(games, seed_edits)
     games.sort(key=lambda g: g["name"].lower())
 
     # counts

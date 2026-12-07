@@ -5,7 +5,7 @@
    version bump = cache bust */
 "use strict";
 
-const VER = "gdb-v2";
+const VER = "gdb-v3";
 const STATIC = ["index.html", "assets/css/style.css", "assets/js/app.js", "assets/js/i18n.js"];
 
 self.addEventListener("install", (e) => {

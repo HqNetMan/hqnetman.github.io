@@ -1,5 +1,5 @@
 name: Add a game
-description: "Submit server data (domains / CIDRs / regions) for a game that our sources do not cover. A maintainer action will merge it into pipeline/overrides."
+description: "Submit server data (domains / CIDR ranges / regions) for a game our sources do not cover. A maintainer action will merge it into the pipeline."
 title: "[Game] "
 labels: ["add-game"]
 body:

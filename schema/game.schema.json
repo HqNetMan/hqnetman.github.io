@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/HqNetMan/gamenet-db/schema/game.schema.json",
+  "$id": "https://github.com/HqNetMan/hqnetman.github.io/schema/game.schema.json",
   "title": "GameNetDB game record",
   "description": "Static JSON contract for a game with its server/network data. rawg_id is the MAIN id (when available), steam_appid is the secondary id.",
   "type": "object",

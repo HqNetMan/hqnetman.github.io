@@ -323,6 +323,16 @@ a.brand-sub:hover { color: var(--muted); text-decoration: none; }
 .status-pill.community { color: var(--cyan); }
 .status-pill.unknown { color: var(--muted); }
 
+.btn-edit-game {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 6px 14px; width: fit-content;
+  transition: color .15s, border-color .15s, box-shadow .15s;
+}
+.btn-edit-game svg { flex: none; }
+.btn-edit-game:hover { color: var(--mint); border-color: var(--mint-dim); box-shadow: var(--shadow-mint); text-decoration: none; }
+
 .desc { color: var(--muted); margin: 18px 0 30px; max-width: 74ch; }
 
 section.block { margin-bottom: 34px; }

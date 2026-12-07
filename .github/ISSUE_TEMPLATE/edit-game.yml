@@ -1,0 +1,66 @@
+name: Edit game information
+description: "Correct or improve an existing game entry: name, description, domains, CIDR ranges, regions or sources. A maintainer action queues the change for the next build."
+title: "[Edit] "
+labels: ["edit-game"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: Game page slug (from the site URL)
+      description: "The game's page on our site ends with this slug — e.g. …/gamenetdb/#/g/counter-strike-2"
+      placeholder: e.g. counter-strike-2
+    validations:
+      required: true
+  - type: input
+    id: game-name
+    attributes:
+      label: Game name (as shown on the site)
+      description: Helps us match the entry if the slug has changed.
+      placeholder: e.g. Counter-Strike 2
+    validations:
+      required: true
+  - type: input
+    id: steam-appid
+    attributes:
+      label: Steam AppID (optional)
+      placeholder: e.g. 730
+    validations:
+      required: false
+  - type: dropdown
+    id: field
+    attributes:
+      label: What needs to be corrected?
+      options:
+        - Server domains
+        - CIDR ranges
+        - Regions / POPs
+        - Name
+        - Description
+        - Genres
+        - Icon / cover
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: corrected
+    attributes:
+      label: Corrected information
+      description: "The correct value(s). For domains and CIDR ranges put ONE item per line. CIDR format: 1.2.3.0/24 or 2001:db8::/32 — add the owning ASN/organization in parentheses if you know it."
+      placeholder: |
+        e.g.
+        *.example-game.com
+        api.example-game.com
+        34.194.0.0/16 (AWS)
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources / evidence
+      description: "Where does this information come from? Links required (official status page, documentation, support article, packet capture...)."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
