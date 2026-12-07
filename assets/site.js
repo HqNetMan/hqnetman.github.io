@@ -21,7 +21,19 @@ const HQ_I18N = (() => {
 
       hero_kicker: "HqNetMan · network quality hub",
       hero_html: 'Small, open tools that make your <span class="hl">connection</span> better.',
-      hero_lead: "HqNetMan builds free, open datasets and practical tools around one goal: better network quality. Start with the game server network database — more modules are coming.",
+      hero_lead: "HqNetMan builds free, open datasets and practical tools around one goal: better network quality. Four open databases — game servers, online services, country IP lists and public DNS — all searchable, copy-ready and free as JSON.",
+
+      nav_dns: "DNS",
+      nav_games: "Games",
+      nav_services: "Services",
+      nav_blocks: "IP blocks",
+      cta_explore: "Explore the databases",
+      stat_dbs: "open databases",
+      stat_games: "games mapped",
+      stat_services: "services mapped",
+      stat_resolvers: "DNS resolvers",
+      stat_countries: "country IP lists",
+      bento_flag: "Flagship",
 
       proj_t: "Projects",
       p1_badge: "Live",
@@ -64,7 +76,19 @@ const HQ_I18N = (() => {
 
       hero_kicker: "HqNetMan · مرکز کیفیت شبکه",
       hero_html: 'ابزارهای کوچک و بازی که <span class="hl">اتصال</span> شما را بهتر می‌کنند.',
-      hero_lead: "HqNetMan با یک هدف مجموعه‌داده‌های آزاد و ابزارهای عملی می‌سازد: کیفیت بهتر شبکه. با دیتابیس شبکهٔ سرور بازی‌ها شروع کنید — ماژول‌های بعدی در راه‌اند.",
+      hero_lead: "HqNetMan با یک هدف مجموعه‌داده‌های آزاد و ابزارهای عملی می‌سازد: کیفیت بهتر شبکه. چهار پایگاه‌دادهٔ باز — سرورهای بازی، سرویس‌های آنلاین، لیست IP کشورها و DNS عمومی — همه با جست‌وجو، آمادهٔ کپی و آزاد در قالب JSON.",
+
+      nav_dns: "دی‌ان‌اس",
+      nav_games: "بازی‌ها",
+      nav_services: "خدمات",
+      nav_blocks: "بلاک‌های IP",
+      cta_explore: "مشاهدهٔ دیتابیس‌ها",
+      stat_dbs: "پایگاه‌دادهٔ باز",
+      stat_games: "بازی نقشه‌برداری‌شده",
+      stat_services: "سرویس نقشه‌برداری‌شده",
+      stat_resolvers: "ریزولور DNS",
+      stat_countries: "لیست IP کشورها",
+      bento_flag: "پرچم‌دار",
 
       proj_t: "پروژه‌ها",
       p1_badge: "فعال",
@@ -107,7 +131,19 @@ const HQ_I18N = (() => {
 
       hero_kicker: "HqNetMan · مركز جودة الشبكة",
       hero_html: 'أدوات صغيرة ومفتوحة تجعل <span class="hl">اتصالك</span> أفضل.',
-      hero_lead: "يبني HqNetMan بيانات مفتوحة وأدوات عملية حول هدف واحد: جودة شبكة أفضل. ابدأ بقاعدة بيانات شبكات خوادم الألعاب — والمزيد من الوحدات قادم.",
+      hero_lead: "يبني HqNetMan بيانات مفتوحة وأدوات عملية حول هدف واحد: جودة شبكة أفضل. أربع قواعد بيانات مفتوحة — خوادم الألعاب، الخدمات الإلكترونية، قوائم IP للدول وDNS العام — كلها قابلة للبحث وجاهزة للنسخ ومجانية بصيغة JSON.",
+
+      nav_dns: "DNS",
+      nav_games: "الألعاب",
+      nav_services: "الخدمات",
+      nav_blocks: "حجب IP",
+      cta_explore: "استكشف قواعد البيانات",
+      stat_dbs: "قواعد بيانات مفتوحة",
+      stat_games: "لعبة موثّقة",
+      stat_services: "خدمة موثّقة",
+      stat_resolvers: "مُحلّل DNS",
+      stat_countries: "قوائم IP للدول",
+      bento_flag: "الرئيسي",
 
       proj_t: "المشاريع",
       p1_badge: "مباشر",

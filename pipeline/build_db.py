@@ -19,25 +19,38 @@ Outputs static JSON "API":
   data/lookup/by-appid.json  steam_appid -> slug
 Images cached to assets/img/{covers,icons}/.
 
-API-key frugality (by design):
-  - every HTTP response is cached on disk in scripts/httpcache/ with a TTL
-    (TTLs below); the folder is COMMITTED to git, so the next build replays
-    it and spends ~zero API calls. Only missing/expired entries hit the net.
+API-key frugality + speed (by design):
+  - every HTTP response is cached on disk in pipeline/httpcache/ with a TTL
+    (TTLs below). The folder is gitignored but PERSISTS between CI runs via
+    actions/cache, so a warm build replays it and spends ~zero API calls.
+  - per-game enrichment runs on a 10-thread pool with per-host rate limiters
+    (steam-api 2 req/s, rawg/ripe ~7 req/s), so even a fully cold build with
+    ~1000 fetches finishes in minutes instead of 30+.
+  - a hard network time budget (default 20 min, --budget / GDB_BUDGET_MIN)
+    guarantees the build ALWAYS completes: past the budget it uses stale cache
+    or seed defaults and reports what was skipped.
+  - stale-if-error: an expired cache entry beats a failed request.
   - RAWG is only queried for games whose rawg_id is still unknown, and the
-    resolved id is persisted to scripts/state/rawg-ids.json (never re-searched).
+    resolved id is persisted to pipeline/state/rawg-ids.json (never
+    re-searched, saved incrementally so partial progress survives cancels).
   - images are only downloaded when the file does not exist yet.
-  - run `python3 scripts/build_db.py --refresh` to force a full network refresh.
+  - run `python3 pipeline/build_db.py --refresh` to force a full network
+    refresh; `--limit N` builds only the first N games (smoke test).
 
 stdlib only -> runs anywhere (GitHub Actions, local).
 """
+import concurrent.futures
 import hashlib
 import ipaddress
 import json
 import os
 import pathlib
 import re
+import socket
 import sys
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import unicodedata
@@ -63,12 +76,71 @@ TTL = {
     "rawg_detail": 30,# RAWG game detail
 }
 
-UA = {"User-Agent": "GameNetDB-static-builder/1.0 (github-pages data pipeline)"}
+UA = {"User-Agent": "GameNetDB-static-builder/1.1 (github-pages data pipeline)"}
 WARNINGS = []
 CACHE_STATS = {"hit": 0, "fresh": 0, "net": 0}
 
+socket.setdefaulttimeout(20)   # backstop: also covers DNS, which urlopen's timeout does not
+
+WORKERS = 10                       # concurrent per-game enrichment threads
+_STATS_LOCK = threading.Lock()
+_PRINT_LOCK = threading.Lock()
+_STATE_LOCK = threading.Lock()
+_PARTNER_LOCK = threading.Lock()   # serialize relay-partner ASN resolution (rare, cached)
+_DEADLINE: float | None = None     # monotonic time budget for ALL network work
+_NET_OFF_HIT = False               # latched when the budget runs out (final summary)
+
+
+class NetOff(Exception):
+    """Time budget exhausted -> callers fall back to cache / seed defaults."""
+
+
+def _net_allowed() -> bool:
+    global _NET_OFF_HIT
+    if _DEADLINE is not None and time.monotonic() >= _DEADLINE:
+        _NET_OFF_HIT = True
+        return False
+    return True
+
+
+# Per-host-class politeness: minimum seconds between two network hits of the
+# same class, SHARED across all worker threads (a real rate limit, and far
+# cheaper than the old per-call sleeps which slowed the serial build ~2x).
+_NET_TAGS = (
+    ("steam-api", 0.50, ("store.steampowered.com/api",)),
+    ("steam-cdn", 0.10, ("steamstatic", "steamcommunity")),
+    ("rawg",      0.15, ("api.rawg.io",)),
+    ("ripe",      0.15, ("stat.ripe.net",)),
+    ("valve-api", 0.15, ("api.steampowered.com",)),
+    ("aws",       0.10, ("ip-ranges.amazonaws.com",)),
+)
+_tag_last: dict[str, float] = {}
+_lim_lock = threading.Lock()
+
+
+def _politeness(url: str):
+    """Reserve the next free time slot for this host class, then sleep to it."""
+    tag, wait = "other", 0.10
+    for t, interval, needles in _NET_TAGS:
+        if any(n in url for n in needles):
+            tag, wait = t, interval
+            break
+    with _lim_lock:
+        now = time.monotonic()
+        start = max(_tag_last.get(tag, 0.0), now)
+        _tag_last[tag] = start + wait
+    delay = start - time.monotonic()
+    if delay > 0:
+        time.sleep(delay)
+
 # ----------------------------------------------------------------------------- http
-def _raw_http(url: str, timeout: int = 30):
+def _stat(kind: str):
+    with _STATS_LOCK:
+        CACHE_STATS[kind] += 1
+
+
+def _raw_http(url: str, timeout: int = 15):
+    _politeness(url)
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -84,73 +156,132 @@ def _redact(url: str) -> str:
     return re.sub(r"([?&])key=[^&]*", r"\1key=***", url)
 
 
-def get_cached(url: str, ttl_days: float, force: bool = False, fetch_url: str | None = None):
-    """Disk-cached JSON fetch with TTL. `url` doubles as the cache key (pass a
-    key-free variant for RAWG so key rotation doesn't bust the cache); the real
-    request goes to `fetch_url` if given. Committing scripts/httpcache/ to git
-    means nightly builds mostly run with ZERO external calls (key usage ~0)."""
+# one lock per cache key: concurrent workers deduplicate identical fetches
+# (e.g. ten threads all wanting the AS32590 prefix list -> exactly one fetch)
+_url_locks: dict[str, threading.Lock] = {}
+_url_locks_guard = threading.Lock()
+
+
+def _url_lock(url: str) -> threading.Lock:
+    key = hashlib.sha1(url.encode()).hexdigest()[:22]
+    with _url_locks_guard:
+        return _url_locks.setdefault(key, threading.Lock())
+
+
+def _read_cache(url: str):
+    """Return (payload, age_seconds) or (None, None); corrupt entries are ignored."""
     meta_p, body_p = _cache_path(url)
-    if not force and meta_p.exists() and body_p.exists():
+    if not (meta_p.exists() and body_p.exists()):
+        return None, None
+    try:
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+        age = time.time() - meta["ts"]
+        return json.loads(body_p.read_text(encoding="utf-8")), age
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def _net_fetch_json(url: str, attempts: int = 3):
+    """JSON fetch with BOUNDED, rate-limit-aware retries (the old code could
+    spend 4 x 30 s timeouts per URL; this fails fast and honors Retry-After).
+    403/404 fail fast, 429/503 honor Retry-After (capped at 30 s)."""
+    last_err = None
+    for attempt in range(attempts):
+        if not _net_allowed():
+            raise NetOff()
         try:
-            meta = json.loads(meta_p.read_text(encoding="utf-8"))
-            age = time.time() - meta["ts"]
-            if age < ttl_days * 86400:
-                CACHE_STATS["hit" if age > 60 else "fresh"] += 1
-                return json.loads(body_p.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001 - corrupt cache entry -> refetch
-            pass
-    raw = _raw_http(fetch_url or url)
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    meta_p.write_text(json.dumps({"url": _redact(fetch_url or url), "ts": time.time()}), encoding="utf-8")
-    body_p.write_bytes(raw)
-    CACHE_STATS["net"] += 1
-    time.sleep(0.6)  # politeness delay only when we actually hit the network
-    return json.loads(raw)
+            raw = _raw_http(url)
+            _stat("net")
+            return json.loads(raw)   # parse BEFORE caching: error pages are never cached
+        except NetOff:
+            raise
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (403, 404):
+                raise
+            if e.code in (429, 503):
+                ra = e.headers.get("Retry-After") if e.headers else None
+                try:
+                    delay = min(float(ra), 30.0) if ra else 2.0 * (attempt + 1)
+                except ValueError:
+                    delay = 2.0 * (attempt + 1)
+                time.sleep(delay)
+            else:
+                time.sleep(1.0 * (attempt + 1))
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            time.sleep(1.0 * (attempt + 1))
+    raise last_err if last_err else RuntimeError(f"fetch failed: {url}")
+
+
+def get_cached(url: str, ttl_days: float, force: bool = False, fetch_url: str | None = None):
+    """Disk-cached JSON fetch with TTL, stale-if-error and a hard time budget.
+    `url` doubles as the cache key (pass a key-free variant for RAWG so key
+    rotation doesn't bust the cache); the real request goes to `fetch_url`.
+    The cache persists between CI runs via actions/cache (the folder itself is
+    gitignored), so nightly builds mostly run with ZERO external calls."""
+    net_url = fetch_url or url
+    payload, age = _read_cache(url)
+    if payload is not None and not force and age < ttl_days * 86400:
+        _stat("hit" if age > 60 else "fresh")
+        return payload
+    lock = _url_lock(url)
+    with lock:
+        payload, age = _read_cache(url)          # another thread may have fetched it
+        if payload is not None and not force and age < ttl_days * 86400:
+            _stat("hit" if age > 60 else "fresh")
+            return payload
+        try:
+            data = _net_fetch_json(net_url)
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            meta_p, body_p = _cache_path(url)
+            meta_p.write_text(json.dumps({"url": _redact(net_url), "ts": time.time()}), encoding="utf-8")
+            body_p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            return data
+        except NetOff:
+            if payload is not None:              # budget gone -> degraded mode uses stale data
+                return payload
+            raise
+        except Exception:
+            if payload is not None:              # stale-if-error: expired cache beats a hard failure
+                warn(f"stale-if-error: using {age / 86400:.0f}d-old cache for {urllib.parse.urlsplit(net_url).netloc}")
+                return payload
+            raise
 
 
 def get(url: str, ttl_days: float = 7, force: bool = False, cache_url: str | None = None):
-    """Cached fetch with network retry. `cache_url`: key-free variant used as the
-    cache key so an API key rotation or absence doesn't invalidate the cache."""
-    c_url = cache_url or url
-    if not force:
-        try:
-            return get_cached(c_url, ttl_days, force=False, fetch_url=url)
-        except Exception:  # noqa: BLE001
-            pass
-    last_err = None
-    for attempt in range(3):
-        try:
-            raw = _raw_http(url)
-            return json.loads(raw)
-        except Exception as e:  # noqa: BLE001
-            last_err = e
-            time.sleep(1.2 * (attempt + 1))
-    raise last_err
+    """Cached fetch with retry, stale-if-error and budget awareness. `cache_url`:
+    key-free variant used as the cache key so an API key rotation or absence
+    doesn't invalidate the cache."""
+    return get_cached(cache_url or url, ttl_days, force=force, fetch_url=url)
 
 
 def download(url: str, dest: pathlib.Path, force: bool = False) -> str | None:
-    """Download binary asset once; kept in the local build tree / CI cache
-    (never committed to the repo). Path returned is relative to gamenetdb/,
-    i.e. exactly what the site fetches."""
+    """Download binary asset once; kept in the build tree / CI cache (never
+    committed). Path returned is relative to gamenetdb/ — what the site fetches."""
     if dest.exists() and dest.stat().st_size > 800 and not force:
         return str(dest.relative_to(GDB)).replace("\\", "/")
+    if not _net_allowed():
+        return None
     try:
         data = _raw_http(url)
         if len(data) < 800:  # tiny response -> probably an error page
             return None
         dest.parent.mkdir(parents=True, exist_ok=True)  # CI/local: dirs are generated, not committed
         dest.write_bytes(data)
-        CACHE_STATS["net"] += 1
-        time.sleep(0.35)
+        _stat("net")
         return str(dest.relative_to(GDB)).replace("\\", "/")
+    except NetOff:
+        return None
     except Exception as e:  # noqa: BLE001
         WARNINGS.append(f"image download failed {url}: {e}")
         return None
 
 
 def warn(msg: str):
-    WARNINGS.append(msg)
-    print(f"  [warn] {msg}")
+    with _PRINT_LOCK:
+        WARNINGS.append(msg)
+        print(f"  [warn] {msg}", flush=True)
 
 
 # ----------------------------------------------------------------------------- utils
@@ -185,6 +316,11 @@ def resolve_partner_networks(orphan_ips: list[str]) -> tuple[list[dict], list[st
     """Resolve the origin ASN of relay IPs outside the primary ASN. Keep only the
     announced prefixes that actually contain observed relays (no whole-CDN noise).
     Returns (partner network entries, still-unresolved IPs)."""
+    with _PARTNER_LOCK:                       # thread-safe: called from worker pool
+        return _resolve_partner_networks(orphan_ips)
+
+
+def _resolve_partner_networks(orphan_ips: list[str]) -> tuple[list[dict], list[str]]:
     by_net24 = {}
     for ip in orphan_ips:
         try:
@@ -286,7 +422,15 @@ def steam_images(appid: int, meta: dict, rec: dict, force: bool = False):
     capsule = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/capsule_231x87.jpg"
     icon = download(capsule, IMG / "icons" / f"{appid}.jpg", force)
     if not icon:
-        icon = download(header, IMG / "icons" / f"{appid}.jpg", force)
+        # no second network hit: reuse the cover bytes we already downloaded
+        local = IMG / "covers" / f"{appid}.jpg"
+        if local.exists() and local.stat().st_size > 800:
+            dest = IMG / "icons" / f"{appid}.jpg"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(local.read_bytes())
+            icon = str(dest.relative_to(GDB)).replace("\\", "/")
+        else:
+            icon = download(header, IMG / "icons" / f"{appid}.jpg", force)
     rec["icon"] = icon or capsule
 
 
@@ -542,7 +686,8 @@ def rawg_resolve(name: str, key: str, state: dict, force: bool = False) -> dict 
                 pick = r
                 break
         pick = pick or results[0]
-        state[name] = {"id": pick.get("id"), "slug": pick.get("slug")}
+        with _STATE_LOCK:
+            state[name] = {"id": pick.get("id"), "slug": pick.get("slug")}
         return pick
     except Exception as e:  # noqa: BLE001
         warn(f"RAWG search '{name}' failed: {e}")
@@ -681,92 +826,99 @@ def apply_edits(games: list[dict], edits: list[dict]) -> list[dict]:
     return games
 
 
-def main():
-    force = "--refresh" in sys.argv
-    seed_games, seed_edits = load_seed()
-    rawg_key = os.environ.get("RAWG_API_KEY", "").strip()
-    rawg_state = load_rawg_state()
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    games = []
-    used_slugs = set()
+def _parse_args() -> tuple[bool, int | None, float]:
+    """--refresh | --limit N (smoke runs) | --budget MIN (network time budget;
+    default: env GDB_BUDGET_MIN, else 20 minutes)."""
+    refresh = "--refresh" in sys.argv
+    limit = budget = None
+    argv = sys.argv[1:]
+    for i, a in enumerate(argv):
+        if a == "--limit" and i + 1 < len(argv):
+            limit = int(argv[i + 1])
+        elif a == "--budget" and i + 1 < len(argv):
+            budget = float(argv[i + 1])
+    if budget is None:
+        try:
+            budget = float(os.environ.get("GDB_BUDGET_MIN", "20"))
+        except ValueError:
+            budget = 20.0
+    return refresh, limit, budget
 
-    print(f"building {len(seed_games)} games (RAWG key: {'yes' if rawg_key else 'not set'},"
-          f" mode: {'REFRESH' if force else 'cache-first'})")
-    for i, s in enumerate(seed_games, 1):
-        name = s["name"]
-        print(f"[{i}/{len(seed_games)}] {name}")
-        slug = slugify(name)
-        base = slug
-        n = 2
-        while slug in used_slugs:
-            slug = f"{base}-{n}"
-            n += 1
-        used_slugs.add(slug)
 
-        rec = {
-            "schema_version": 1,
-            "slug": slug,
-            "rawg_id": None,
-            "rawg_slug": None,
-            "steam_appid": s.get("steam_appid"),
-            "name": name,
-            "aliases": s.get("aliases", []),
-            "genres": s.get("genres", []),
-            "platforms": s.get("platforms", ["PC"]),
-            "release_year": None,
-            "icon": None,
-            "cover": None,
-            "description": s.get("description"),
-            "servers": None,
-            "sources": [],
-        }
+def _skeleton(s: dict, slug: str, now: str) -> dict:
+    name = s["name"]
+    return {
+        "schema_version": 1,
+        "slug": slug,
+        "rawg_id": None,
+        "rawg_slug": None,
+        "steam_appid": s.get("steam_appid"),
+        "name": name,
+        "aliases": s.get("aliases", []),
+        "genres": s.get("genres", []),
+        "platforms": s.get("platforms", ["PC"]),
+        "release_year": None,
+        "icon": None,
+        "cover": None,
+        "description": s.get("description"),
+        "servers": None,
+        "sources": [],
+    }
 
-        # Steam (secondary id + assets + description)
-        if rec["steam_appid"]:
-            meta = steam_appdetails(rec["steam_appid"], force)
-            if meta:
-                rec["name"] = meta.get("name", name)
-                rec["description"] = rec.get("description") or strip_html(meta.get("short_description", ""))[:600]
-                if not rec["description"]:
-                    rec["description"] = strip_html(meta.get("detailed_description", ""))[:600]
-                rd = (meta.get("release_date") or {}).get("date", "")
-                m = re.search(r"(19|20)\d{2}", rd or "")
-                rec["release_year"] = int(m.group(0)) if m else None
-                rec["genres"] = rec.get("genres") or [g.get("description", "") for g in meta.get("genres", []) if g.get("description")]
-                rec["sources"].append({"type": "steam-store-api", "url": f"https://store.steampowered.com/api/appdetails?appids={rec['steam_appid']}"})
-                steam_images(rec["steam_appid"], meta, rec, force)
-            else:
-                warn(f"steam has no data for appid {rec['steam_appid']} -> add overrides entry if needed")
 
-        # RAWG (main id) — frugal: search ONCE per game (state), detail only if
-        # Steam could not fill description/cover/release. Quota stays ~0.
-        if rawg_key:
-            hit = rawg_resolve(name, rawg_key, rawg_state, force)
-            if hit:
-                rec["rawg_id"] = hit.get("id")
-                rec["rawg_slug"] = hit.get("slug")
-                rec["sources"].append({"type": "rawg-api", "url": "https://rawg.io/apidocs"})
-                needs_detail = (not rec.get("description") or not rec.get("cover")
-                                or not rec.get("release_year") or rec.get("platforms") == ["PC"])
-                if needs_detail or force:
-                    det = rawg_detail(hit["id"], rawg_key, force)
-                    if det:
-                        if not rec.get("description"):
-                            rec["description"] = strip_html(det.get("description_raw", ""))[:600]
-                        rec["release_year"] = rec.get("release_year") or (int(det["released"][:4]) if det.get("released") else None)
-                        rawg_genres = [g.get("name") for g in det.get("genres", []) if g.get("name")]
-                        if rawg_genres:
-                            rec["genres"] = rec["genres"] or rawg_genres
-                        if not rec.get("cover") and det.get("background_image"):
-                            p = download(det["background_image"], IMG / "covers" / f"rawg-{hit['id']}.jpg")
-                            rec["cover"] = p or det["background_image"]
-                        plats = [pl.get("platform", {}).get("name") for pl in det.get("platforms", []) if pl.get("platform", {}).get("name")]
-                        if plats:
-                            rec["platforms"] = plats[:6]
+def build_game_record(s: dict, slug: str, rawg_key: str, rawg_state: dict, force: bool, now: str) -> dict:
+    """All per-game network enrichment. Runs INSIDE the worker pool; every
+    network helper already catches its own errors, so this mostly cannot throw."""
+    name = s["name"]
+    rec = _skeleton(s, slug, now)
 
-        # server/network data
-        src = s.get("server_source", "none")
-        note = s.get("server_note")
+    # Steam (secondary id + assets + description)
+    if rec["steam_appid"]:
+        meta = steam_appdetails(rec["steam_appid"], force)
+        if meta:
+            rec["name"] = meta.get("name", name)
+            rec["description"] = rec.get("description") or strip_html(meta.get("short_description", ""))[:600]
+            if not rec["description"]:
+                rec["description"] = strip_html(meta.get("detailed_description", ""))[:600]
+            rd = (meta.get("release_date") or {}).get("date", "")
+            m = re.search(r"(19|20)\d{2}", rd or "")
+            rec["release_year"] = int(m.group(0)) if m else None
+            rec["genres"] = rec.get("genres") or [g.get("description", "") for g in meta.get("genres", []) if g.get("description")]
+            rec["sources"].append({"type": "steam-store-api", "url": f"https://store.steampowered.com/api/appdetails?appids={rec['steam_appid']}"})
+            steam_images(rec["steam_appid"], meta, rec, force)
+        else:
+            warn(f"steam has no data for appid {rec['steam_appid']} -> add overrides entry if needed")
+
+    # RAWG (main id) — frugal: search ONCE per game (state), detail only if
+    # Steam could not fill description/cover/release. Quota stays ~0.
+    if rawg_key:
+        hit = rawg_resolve(name, rawg_key, rawg_state, force)
+        if hit:
+            rec["rawg_id"] = hit.get("id")
+            rec["rawg_slug"] = hit.get("slug")
+            rec["sources"].append({"type": "rawg-api", "url": "https://rawg.io/apidocs"})
+            needs_detail = (not rec.get("description") or not rec.get("cover")
+                            or not rec.get("release_year") or rec.get("platforms") == ["PC"])
+            if needs_detail or force:
+                det = rawg_detail(hit["id"], rawg_key, force)
+                if det:
+                    if not rec.get("description"):
+                        rec["description"] = strip_html(det.get("description_raw", ""))[:600]
+                    rec["release_year"] = rec.get("release_year") or (int(det["released"][:4]) if det.get("released") else None)
+                    rawg_genres = [g.get("name") for g in det.get("genres", []) if g.get("name")]
+                    if rawg_genres:
+                        rec["genres"] = rec["genres"] or rawg_genres
+                    if not rec.get("cover") and det.get("background_image"):
+                        p = download(det["background_image"], IMG / "covers" / f"rawg-{hit['id']}.jpg")
+                        rec["cover"] = p or det["background_image"]
+                    plats = [pl.get("platform", {}).get("name") for pl in det.get("platforms", []) if pl.get("platform", {}).get("name")]
+                    if plats:
+                        rec["platforms"] = plats[:6]
+
+    # server/network data
+    src = s.get("server_source", "none")
+    note = s.get("server_note")
+    try:
         if src == "valve-sdr" and rec["steam_appid"]:
             rec["servers"] = build_valve_servers(rec["steam_appid"], note, force)
         elif src == "riot":
@@ -784,11 +936,77 @@ def main():
         else:
             rec["servers"] = {"status": "unknown", "updated": None, "pops": [], "ports": [],
                               "networks": [], "domains": [], "notes": "no server data configured", "sources": []}
-        rec["servers"]["updated"] = now
-        games.append(rec)
+    except NetOff:
+        warn(f"{slug}: time budget exhausted -> server data skipped (retry build later)")
+        rec["servers"] = {"status": "unknown", "updated": None, "pops": [], "ports": [],
+                          "networks": [], "domains": [], "notes": "network budget exhausted; rebuild to fetch", "sources": []}
+    rec["servers"]["updated"] = now
+    return rec
 
+
+def _build_game_safe(s: dict, slug: str, rawg_key: str, rawg_state: dict, force: bool, now: str) -> dict:
+    """Worker wrapper: a broken game NEVER kills the build — keep the skeleton."""
+    try:
+        return build_game_record(s, slug, rawg_key, rawg_state, force, now)
+    except Exception as e:  # noqa: BLE001
+        warn(f"'{s.get('name')}' enrichment failed ({e}) -> seed skeleton kept")
+        rec = _skeleton(s, slug, now)
+        rec["servers"] = {"status": "unknown", "updated": now, "pops": [], "ports": [],
+                          "networks": [], "domains": [], "notes": f"enrichment failed: {e}", "sources": []}
+        return rec
+
+
+def main():
+    global _DEADLINE
+    force, limit, budget = _parse_args()
+    seed_games, seed_edits = load_seed()
+    if limit:
+        seed_games = seed_games[:limit]
+    rawg_key = os.environ.get("RAWG_API_KEY", "").strip()
+    rawg_state = load_rawg_state()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+    # serial pre-pass: assign unique slugs up-front (pure CPU, deterministic order)
+    tasks = []
+    used_slugs = set()
+    for s in seed_games:
+        base = slugify(s["name"])
+        slug, n = base, 2
+        while slug in used_slugs:
+            slug = f"{base}-{n}"
+            n += 1
+        used_slugs.add(slug)
+        tasks.append((s, slug))
+
+    t0 = time.monotonic()
+    _DEADLINE = t0 + budget * 60
+    print(f"building {len(tasks)} games · {WORKERS} workers · network budget {budget:.0f} min "
+          f"(RAWG key: {'yes' if rawg_key else 'not set'}, mode: {'REFRESH' if force else 'cache-first'})",
+          flush=True)
+
+    games: list[dict | None] = [None] * len(tasks)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futs = {
+            pool.submit(_build_game_safe, s, slug, rawg_key, rawg_state, force, now): i
+            for i, (s, slug) in enumerate(tasks)
+        }
+        done = 0
+        for fut in concurrent.futures.as_completed(futs):
+            i = futs[fut]
+            games[i] = fut.result()
+            done += 1
+            el = time.monotonic() - t0
+            left = max(el / done * (len(tasks) - done), 0)
+            print(f"[{done}/{len(tasks)}] {games[i]['name']} "
+                  f"({el:.0f}s elapsed, ~{left:.0f}s left)", flush=True)
+            if done % 25 == 0 and rawg_key:      # persist RAWG-id progress incrementally
+                with _STATE_LOCK:
+                    save_rawg_state(dict(rawg_state))
+
+    games = [g for g in games if g]
     if rawg_key:
-        save_rawg_state(rawg_state)
+        with _STATE_LOCK:
+            save_rawg_state(dict(rawg_state))
 
     games = apply_overrides(games)
     games = apply_edits(games, seed_edits)
@@ -812,6 +1030,7 @@ def main():
         "with_steam_id": sum(1 for g in games if g.get("steam_appid")),
         "with_rawg_id": sum(1 for g in games if g.get("rawg_id")),
         "generated_at": now,
+        "build_seconds": round(time.monotonic() - t0),
     }
 
     # write outputs
@@ -840,7 +1059,10 @@ def main():
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(json.dumps(stats, indent=2))
-    print(f"\ncache: {CACHE_STATS['hit']} hits · {CACHE_STATS['fresh']} fresh-writes ·"
+    budget_spent = time.monotonic() - t0
+    print(f"\nfinished in {budget_spent:.0f}s (network budget was {budget:.0f} min)"
+          + ("  <- BUDGET HIT: some network work was skipped/stale; rerun to complete" if _NET_OFF_HIT else ""))
+    print(f"cache: {CACHE_STATS['hit']} hits · {CACHE_STATS['fresh']} fresh-writes ·"
           f" {CACHE_STATS['net']} network calls"
           + ("" if CACHE_STATS["net"] else "  <- zero external calls this run"))
     if WARNINGS:

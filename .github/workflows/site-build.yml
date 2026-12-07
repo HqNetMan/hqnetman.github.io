@@ -32,9 +32,20 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Hard safety cap. The pipelines finish in minutes even from a cold cache
+# (threaded build_db + network budget); this only exists so a pathological
+# outage can never silently burn 6 hours of runner time.
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # CI pipes stdout (no TTY) -> Python block-buffers it. Without this the
+      # log looks frozen for the whole build ("nothing happens"), which is
+      # exactly why long runs used to get cancelled by hand.
+      PYTHONUNBUFFERED: "1"
+      GDB_BUDGET_MIN: "22"   # build_db.py hard network budget; always finishes before the job cap
     steps:
       - uses: actions/checkout@v4
 
@@ -50,9 +61,15 @@ jobs:
             pipeline/state
             pipeline/rawcache
             gamenetdb/assets/img
-          key: gdb-v2-${{ github.run_id }}
+          key: gdb-v3-${{ github.run_id }}
+          # prefix fallback: also restores the older gdb-v2- entries, so the
+          # very first run after this change starts warm (near-zero API usage)
           restore-keys: |
-            gdb-v2-
+            gdb-
+          # CRITICAL: without this, a cancelled/failed run saves NOTHING and the
+          # next run starts cold again — the original 30-minute loop. With it,
+          # even a killed run keeps whatever it fetched so far.
+          save-always: true
 
       - name: Build games database (GameNetDB)
         env:
