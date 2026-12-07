@@ -2,7 +2,7 @@ name: Validate
 
 on:
   pull_request:
-    paths: ["gamenetdb/**", "services/**", "pipeline/**", "schema/**"]
+    paths: ["gamenetdb/**", "services/**", "blocks/**", "dns/**", "pipeline/**", "schema/**"]
   workflow_dispatch: {}
 
 jobs:
@@ -33,6 +33,9 @@ jobs:
 
       - name: Build services (cache-first)
         run: python3 pipeline/build_services.py
+
+      - name: Build DNS directory
+        run: python3 pipeline/build_dns.py
 
       - name: Validate
         run: python3 pipeline/validate.py

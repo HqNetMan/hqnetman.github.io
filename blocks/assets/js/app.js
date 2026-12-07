@@ -48,6 +48,7 @@ async function copyText(text, btn) {
 }
 
 const COPY_SVG = `<svg class="ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const PENCIL_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 3 3" stroke="currentColor" stroke-width="1.8"/></svg>`;
 
 /* ---------------- data ---------------- */
 let INDEX = null;
@@ -195,6 +196,7 @@ function detailHTML(c) {
             <span class="id-chip">${t("count_v6")}: <b>${c.counts.ipv6.toLocaleString("en")}</b></span>
             ${INDEX.generated_at ? `<span class="id-chip">${t("updated_line", { d: fdate(INDEX.generated_at) })}</span>` : ""}
           </div>
+          <button type="button" class="btn-edit-game" data-hqopen="blocks" data-prefill='${esc(JSON.stringify({ country: c.cc }))}'>${PENCIL_SVG}<span>${t("report_link")}</span></button>
         </div>
       </div>
     </div>
@@ -341,3 +343,13 @@ I18N.init();
 searchInput.placeholder = t("search_ph");
 window.addEventListener("hashchange", route);
 route();
+
+/* anonymous contribution: top-bar button + any rendered [data-hqopen] */
+document.getElementById("btn-report")?.addEventListener("click", () => window.HQSubmit?.open("blocks"));
+$app.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-hqopen]");
+  if (!el) return;
+  let prefill = {};
+  if (el.dataset.prefill) { try { prefill = JSON.parse(el.dataset.prefill); } catch { /* ignore */ } }
+  window.HQSubmit?.open(el.dataset.hqopen, prefill);
+});

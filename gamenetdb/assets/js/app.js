@@ -6,7 +6,6 @@ const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
 const fdate = (...a) => I18N.fmtDate(...a);
-const REPO = (window.HQ_CONFIG && window.HQ_CONFIG.REPO) || "https://github.com/HqNetMan/hqnetman.github.io";
 
 /* ---------------- utils ---------------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -60,23 +59,15 @@ function copyBtn(text, titleKey = "copy") {
 }
 
 function addGameLink(txtKey) {
-  return `<a href="${REPO}/issues/new?template=add-game.yml" target="_blank" rel="noopener">${t(txtKey)}</a>`;
+  return `<button type="button" class="linklike" data-hqopen="game">${t(txtKey)}</button>`;
 }
 
-/* pre-filled "Edit game info" form (GitHub issue-form fields are filled
-   from URL query params matching their ids) */
-function editGameHref(g) {
-  const p = new URLSearchParams({ template: "edit-game.yml" });
-  if (g.slug) p.set("slug", g.slug);
-  if (g.name) p.set("game-name", g.name);
-  if (g.steam_appid) p.set("steam-appid", String(g.steam_appid));
-  return `${REPO}/issues/new?${p.toString()}`;
-}
-
+/* pre-filled anonymous "Edit game info" form (opens on-site, no account) */
 const PENCIL_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 3 3" stroke="currentColor" stroke-width="1.8"/></svg>`;
 
 function editGameBtn(g) {
-  return `<a class="btn-edit-game" href="${editGameHref(g)}" target="_blank" rel="noopener">${PENCIL_SVG}<span>${t("edit_link")}</span></a>`;
+  const prefill = esc(JSON.stringify({ name: g.name || "", appid: g.steam_appid || "", slug: g.slug || "" }));
+  return `<button type="button" class="btn-edit-game" data-hqopen="edit" data-prefill='${prefill}'>${PENCIL_SVG}<span>${t("edit_link")}</span></button>`;
 }
 
 /* ---------------- data loading (localStorage fast path) ---------------- */
@@ -467,13 +458,19 @@ window.addEventListener("hashchange", route);
 route();
 bindCopy();
 
-// anonymous contribution button in the top bar
+/* anonymous contribution button in the top bar */
 const btnContrib = document.getElementById("btn-contribute");
 btnContrib?.addEventListener("click", () => window.HQSubmit?.open("game"));
 
-// single source of truth for GitHub links inside static HTML
-const CONTRIB_URL = `${REPO}/issues/new?template=add-game.yml`;
-document.querySelectorAll("[data-contrib-url]").forEach((a) => (a.href = CONTRIB_URL));
+/* open the anonymous form from anywhere inside rendered content
+   ("add this game" links, "edit this game" button, …) */
+$app.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-hqopen]");
+  if (!el) return;
+  let prefill = {};
+  if (el.dataset.prefill) { try { prefill = JSON.parse(el.dataset.prefill); } catch { /* ignore */ } }
+  window.HQSubmit?.open(el.dataset.hqopen, prefill);
+});
 
 // service worker: cache static assets + JSON (GitHub Pages has no cache-control on POST; SW adds offline + speed)
 if ("serviceWorker" in navigator && location.protocol === "https:") {

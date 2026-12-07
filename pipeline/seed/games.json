@@ -1,107 +1,4800 @@
 {
-  "$comment": "Curated seed list. server_source values: valve-sdr | riot | blizzard | aws | private | community. Edit freely; build_db.py merges everything. RAWG ids are resolved automatically when RAWG_API_KEY is set.",
-  "games": [
-    {
-      "name": "Counter-Strike 2",
-      "aliases": ["CS2", "CS:GO", "Counter Strike"],
-      "steam_appid": 730,
-      "genres": ["FPS", "Action", "Competitive"],
-      "server_source": "valve-sdr"
-    },
-    {
-      "name": "Dota 2",
-      "aliases": ["DOTA", "Defense of the Ancients"],
-      "steam_appid": 570,
-      "genres": ["MOBA", "Strategy", "Competitive"],
-      "server_source": "valve-sdr"
-    },
-    {
-      "name": "Team Fortress 2",
-      "aliases": ["TF2"],
-      "steam_appid": 440,
-      "genres": ["FPS", "Action"],
-      "server_source": "valve-sdr"
-    },
-    {
-      "name": "Deadlock",
-      "aliases": ["Neon Prime"],
-      "steam_appid": 1422450,
-      "genres": ["MOBA", "Shooter"],
-      "server_source": "valve-sdr"
-    },
-    {
-      "name": "League of Legends",
-      "aliases": ["LoL", "League"],
-      "genres": ["MOBA", "Competitive"],
-      "server_source": "riot",
-      "server_note": "Game server IPs per region are published by the community wiki (wiki.leagueoflegends.com/en-us/Servers). CIDRs are Riot's announced AS6507 prefixes via RIPEstat."
-    },
-    {
-      "name": "VALORANT",
-      "aliases": ["Valorant"],
-      "genres": ["FPS", "Tactical", "Competitive"],
-      "server_source": "riot",
-      "server_note": "VALORANT runs on Riot's own backbone (AS6507, shared with League of Legends). Region list from Riot's official Server Select support page. Individual relay IPs are not published."
-    },
-    {
-      "name": "Overwatch 2",
-      "aliases": ["OW2", "Overwatch"],
-      "steam_appid": 2357570,
-      "genres": ["FPS", "Hero Shooter"],
-      "server_source": "blizzard",
-      "server_note": "Blizzard game traffic uses AS57976 (Blizzard Entertainment). Service domains from the public BNETDocs server list."
-    },
-    {
-      "name": "World of Warcraft",
-      "aliases": ["WoW", "WoW Classic"],
-      "genres": ["MMORPG"],
-      "server_source": "blizzard"
-    },
-    {
-      "name": "PUBG: BATTLEGROUNDS",
-      "aliases": ["PUBG", "PlayerUnknown's Battlegrounds"],
-      "steam_appid": 578080,
-      "genres": ["Battle Royale", "Shooter"],
-      "server_source": "aws",
-      "server_note": "PUBG live servers run on AWS EC2. Community-verified region list (github.com/kirankotari gist); CIDRs are official AWS ip-ranges per region."
-    },
-    {
-      "name": "Apex Legends",
-      "aliases": ["Apex"],
-      "steam_appid": 1172470,
-      "genres": ["Battle Royale", "FPS"],
-      "server_source": "private",
-      "server_note": "Respawn/EA does not publish game server IPs or CIDRs. Use in-game network panel (data center select) for latency."
-    },
-    {
-      "name": "Fortnite",
-      "aliases": ["Fortnite Battle Royale"],
-      "genres": ["Battle Royale", "Shooter"],
-      "server_source": "private",
-      "server_note": "Epic Games states exact server IPs are private (fortnite.com competitive server guide). Region list is public, addresses are not."
-    },
-    {
-      "name": "Minecraft",
-      "aliases": ["Minecraft Java", "MC"],
-      "genres": ["Sandbox", "Survival"],
-      "server_source": "community",
-      "server_note": "No central game servers: Mojang runs session/auth services (domains below); gameplay servers are community-hosted with public domains."
-    },
-    {
-      "name": "Rust",
-      "aliases": ["Rust Game"],
-      "steam_appid": 252490,
-      "genres": ["Survival", "Open World"],
-      "server_source": "community",
-      "server_note": "Community-hosted dedicated servers (browse via BattleMetrics/GameTracker). Facepunch runs official services only."
-    },
-    {
-      "name": "EA SPORTS FC 25",
-      "aliases": ["FC25", "FIFA 25"],
-      "steam_appid": 2669320,
-      "genres": ["Sports", "Simulation"],
-      "server_source": "private",
-      "server_note": "EA does not publish FUT/match server CIDRs; connection uses EA service domains."
-    }
-  ]
+ "$comment": "Curated seed list. server_source values: valve-sdr | riot | blizzard | aws | private | community. platforms (optional): PC | Mobile | Console | Web. Edit freely; build_db.py merges everything. RAWG ids are resolved automatically when RAWG_API_KEY is set.",
+ "games": [
+  {
+   "name": "Counter-Strike 2",
+   "aliases": [
+    "CS2",
+    "CS:GO",
+    "Counter Strike"
+   ],
+   "steam_appid": 730,
+   "genres": [
+    "FPS",
+    "Action",
+    "Competitive"
+   ],
+   "server_source": "valve-sdr"
+  },
+  {
+   "name": "Dota 2",
+   "aliases": [
+    "DOTA",
+    "Defense of the Ancients"
+   ],
+   "steam_appid": 570,
+   "genres": [
+    "MOBA",
+    "Strategy",
+    "Competitive"
+   ],
+   "server_source": "valve-sdr"
+  },
+  {
+   "name": "Team Fortress 2",
+   "aliases": [
+    "TF2"
+   ],
+   "steam_appid": 440,
+   "genres": [
+    "FPS",
+    "Action"
+   ],
+   "server_source": "valve-sdr"
+  },
+  {
+   "name": "Deadlock",
+   "aliases": [
+    "Neon Prime"
+   ],
+   "steam_appid": 1422450,
+   "genres": [
+    "MOBA",
+    "Shooter"
+   ],
+   "server_source": "valve-sdr"
+  },
+  {
+   "name": "League of Legends",
+   "aliases": [
+    "LoL",
+    "League"
+   ],
+   "genres": [
+    "MOBA",
+    "Competitive"
+   ],
+   "server_source": "riot",
+   "server_note": "Game server IPs per region are published by the community wiki (wiki.leagueoflegends.com/en-us/Servers). CIDRs are Riot's announced AS6507 prefixes via RIPEstat."
+  },
+  {
+   "name": "VALORANT",
+   "aliases": [
+    "Valorant"
+   ],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "Competitive"
+   ],
+   "server_source": "riot",
+   "server_note": "VALORANT runs on Riot's own backbone (AS6507, shared with League of Legends). Region list from Riot's official Server Select support page. Individual relay IPs are not published."
+  },
+  {
+   "name": "Overwatch 2",
+   "aliases": [
+    "OW2",
+    "Overwatch"
+   ],
+   "steam_appid": 2357570,
+   "genres": [
+    "FPS",
+    "Hero Shooter"
+   ],
+   "server_source": "blizzard",
+   "server_note": "Blizzard game traffic uses AS57976 (Blizzard Entertainment). Service domains from the public BNETDocs server list."
+  },
+  {
+   "name": "World of Warcraft",
+   "aliases": [
+    "WoW",
+    "WoW Classic"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "PUBG: BATTLEGROUNDS",
+   "aliases": [
+    "PUBG",
+    "PlayerUnknown's Battlegrounds"
+   ],
+   "steam_appid": 578080,
+   "genres": [
+    "Battle Royale",
+    "Shooter"
+   ],
+   "server_source": "aws",
+   "server_note": "PUBG live servers run on AWS EC2. Community-verified region list (github.com/kirankotari gist); CIDRs are official AWS ip-ranges per region."
+  },
+  {
+   "name": "Apex Legends",
+   "aliases": [
+    "Apex"
+   ],
+   "steam_appid": 1172470,
+   "genres": [
+    "Battle Royale",
+    "FPS"
+   ],
+   "server_source": "private",
+   "server_note": "Respawn/EA does not publish game server IPs or CIDRs. Use in-game network panel (data center select) for latency."
+  },
+  {
+   "name": "Fortnite",
+   "aliases": [
+    "Fortnite Battle Royale"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Shooter"
+   ],
+   "server_source": "private",
+   "server_note": "Epic Games states exact server IPs are private (fortnite.com competitive server guide). Region list is public, addresses are not."
+  },
+  {
+   "name": "Minecraft",
+   "aliases": [
+    "Minecraft Java",
+    "MC"
+   ],
+   "genres": [
+    "Sandbox",
+    "Survival"
+   ],
+   "server_source": "community",
+   "server_note": "No central game servers: Mojang runs session/auth services (domains below); gameplay servers are community-hosted with public domains."
+  },
+  {
+   "name": "Rust",
+   "aliases": [
+    "Rust Game"
+   ],
+   "steam_appid": 252490,
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "server_source": "community",
+   "server_note": "Community-hosted dedicated servers (browse via BattleMetrics/GameTracker). Facepunch runs official services only."
+  },
+  {
+   "name": "EA SPORTS FC 25",
+   "aliases": [
+    "FC25",
+    "FIFA 25"
+   ],
+   "steam_appid": 2669320,
+   "genres": [
+    "Sports",
+    "Simulation"
+   ],
+   "server_source": "private",
+   "server_note": "EA does not publish FUT/match server CIDRs; connection uses EA service domains."
+  },
+  {
+   "name": "PUBG Mobile",
+   "aliases": [
+    "PUBGM",
+    "پابجی موبایل",
+    "Peacekeeper Elite"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Shooter",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "PUBG: NEW STATE",
+   "aliases": [
+    "PUBG New State",
+    "New State Mobile"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Duty: Mobile",
+   "aliases": [
+    "CODM",
+    "کالاف دیوتی موبایل"
+   ],
+   "genres": [
+    "FPS",
+    "Battle Royale",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Garena Free Fire",
+   "aliases": [
+    "Free Fire",
+    "Free Fire MAX",
+    "فری فایر"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Shooter"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Blood Strike",
+   "aliases": [
+    "بلاد استرایک"
+   ],
+   "genres": [
+    "FPS",
+    "Battle Royale"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Standoff 2",
+   "aliases": [
+    "Standoff",
+    "استندآف ۲"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Critical Ops",
+   "aliases": [
+    "C-OPS"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Farlight 84",
+   "aliases": [
+    "فرلایت ۸۴"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Last Island of Survival",
+   "aliases": [
+    "LIOS",
+    "Last Island: Online 3D"
+   ],
+   "genres": [
+    "Survival",
+    "Open World",
+    "MMO"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rules of Survival",
+   "aliases": [
+    "RoS"
+   ],
+   "genres": [
+    "Battle Royale"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Knives Out",
+   "aliases": [],
+   "genres": [
+    "Battle Royale"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "ScarFall: The Royale Combat",
+   "aliases": [
+    "ScarFall"
+   ],
+   "genres": [
+    "Battle Royale"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Hopeless Land: Fight for Survival",
+   "aliases": [
+    "Hopeless Land"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Survival"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Duty: Warzone Mobile",
+   "aliases": [
+    "Warzone Mobile"
+   ],
+   "genres": [
+    "Battle Royale",
+    "FPS"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Special Forces Group 2",
+   "aliases": [
+    "SFG2",
+    "گروه نیروهای ویژه"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Modern Ops",
+   "aliases": [
+    "Modern Ops: Online FPS"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "World War Heroes",
+   "aliases": [
+    "WWH",
+    "WW2 FPS"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Bullet Echo",
+   "aliases": [],
+   "genres": [
+    "Tactical",
+    "Stealth"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Pixel Gun 3D",
+   "aliases": [
+    "PG3D"
+   ],
+   "genres": [
+    "FPS",
+    "Sandbox"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mini Militia - Doodle Army 2",
+   "aliases": [
+    "Mini Militia"
+   ],
+   "genres": [
+    "Shooter",
+    "Party"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Chicken Gun",
+   "aliases": [],
+   "genres": [
+    "Shooter",
+    "Party"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "MadOut2 BigCityOnline",
+   "aliases": [
+    "MadOut2"
+   ],
+   "genres": [
+    "Open World",
+    "Racing"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "1v1.LOL",
+   "aliases": [
+    "1v1 LOL"
+   ],
+   "genres": [
+    "Shooter",
+    "Building"
+   ],
+   "platforms": [
+    "Web",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Zooba: Fun Battle Royale",
+   "aliases": [
+    "Zooba"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Super Animal Royale",
+   "aliases": [],
+   "genres": [
+    "Battle Royale",
+    "Casual"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "NARAKA: BLADEPOINT",
+   "aliases": [
+    "Naraka"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Melee",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "World of Tanks Blitz",
+   "aliases": [
+    "WoTB"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "War Robots",
+   "aliases": [
+    "Walking War Robots"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mech Arena",
+   "aliases": [],
+   "genres": [
+    "Vehicular Combat",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Brawl Stars",
+   "aliases": [
+    "براول استارز"
+   ],
+   "genres": [
+    "MOBA",
+    "Casual",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Clash of Clans",
+   "aliases": [
+    "CoC",
+    "کلش آو کلنز",
+    "کلش"
+   ],
+   "genres": [
+    "Strategy",
+    "Base Building",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Clash Royale",
+   "aliases": [
+    "کلش رویال"
+   ],
+   "genres": [
+    "Strategy",
+    "Card",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Hay Day",
+   "aliases": [],
+   "genres": [
+    "Farming",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Boom Beach",
+   "aliases": [],
+   "genres": [
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Squad Busters",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rise of Kingdoms",
+   "aliases": [
+    "RoK"
+   ],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Lords Mobile",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "State of Survival",
+   "aliases": [
+    "SoS"
+   ],
+   "genres": [
+    "Strategy",
+    "Survival"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Whiteout Survival",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "Survival"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Puzzles & Survival",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "Puzzle"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Evony: The King's Return",
+   "aliases": [
+    "Evony"
+   ],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Last War: Survival",
+   "aliases": [
+    "Last War"
+   ],
+   "genres": [
+    "Strategy",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Viking Rise",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Dragons",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mobile Legends: Bang Bang",
+   "aliases": [
+    "MLBB",
+    "موبایل لجندز"
+   ],
+   "genres": [
+    "MOBA",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "League of Legends: Wild Rift",
+   "aliases": [
+    "Wild Rift"
+   ],
+   "genres": [
+    "MOBA",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Honor of Kings",
+   "aliases": [
+    "King of Glory"
+   ],
+   "genres": [
+    "MOBA",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Arena of Valor",
+   "aliases": [
+    "AoV"
+   ],
+   "genres": [
+    "MOBA",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Pokémon UNITE",
+   "aliases": [
+    "Pokemon UNITE"
+   ],
+   "genres": [
+    "MOBA",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Teamfight Tactics",
+   "aliases": [
+    "TFT"
+   ],
+   "genres": [
+    "Auto Battler",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Auto Chess",
+   "aliases": [],
+   "genres": [
+    "Auto Battler",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Stumble Guys",
+   "aliases": [
+    "استامبل گایز"
+   ],
+   "genres": [
+    "Party",
+    "Battle Royale"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Among Us",
+   "aliases": [
+    "AmongUs"
+   ],
+   "genres": [
+    "Party",
+    "Social Deduction"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 945360
+  },
+  {
+   "name": "Goose Goose Duck",
+   "aliases": [
+    "GGD"
+   ],
+   "genres": [
+    "Party",
+    "Social Deduction"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Fall Guys",
+   "aliases": [
+    "Fall Guys: Ultimate Knockout"
+   ],
+   "genres": [
+    "Party",
+    "Battle Royale"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 1097150
+  },
+  {
+   "name": "Human: Fall Flat",
+   "aliases": [
+    "HFF"
+   ],
+   "genres": [
+    "Party",
+    "Puzzle",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Roblox",
+   "aliases": [
+    "روبلاکس"
+   ],
+   "genres": [
+    "Sandbox",
+    "MMO",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Blockman GO",
+   "aliases": [],
+   "genres": [
+    "Sandbox",
+    "Party"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "PK XD",
+   "aliases": [
+    "PKXD"
+   ],
+   "genres": [
+    "Sandbox",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rec Room",
+   "aliases": [],
+   "genres": [
+    "Social",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "VRChat",
+   "aliases": [],
+   "genres": [
+    "Social",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "slither.io",
+   "aliases": [],
+   "genres": [
+    "Arcade",
+    "Casual"
+   ],
+   "platforms": [
+    "Web",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Agar.io",
+   "aliases": [],
+   "genres": [
+    "Arcade",
+    "Casual"
+   ],
+   "platforms": [
+    "Web",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "skribbl.io",
+   "aliases": [
+    "skribbl"
+   ],
+   "genres": [
+    "Party",
+    "Casual"
+   ],
+   "platforms": [
+    "Web"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Gartic Phone",
+   "aliases": [
+    "GarticPhone"
+   ],
+   "genres": [
+    "Party",
+    "Casual"
+   ],
+   "platforms": [
+    "Web"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Worms Zone.io",
+   "aliases": [
+    "Worms Zone"
+   ],
+   "genres": [
+    "Arcade",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "BombSquad",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Arcade"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tanki Online",
+   "aliases": [
+    "Tanki"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Arcade"
+   ],
+   "platforms": [
+    "Web"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Genshin Impact",
+   "aliases": [
+    "genshin",
+    "ژنشین"
+   ],
+   "genres": [
+    "Action RPG",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Honkai: Star Rail",
+   "aliases": [
+    "HSR"
+   ],
+   "genres": [
+    "Action RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Zenless Zone Zero",
+   "aliases": [
+    "ZZZ"
+   ],
+   "genres": [
+    "Action RPG",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Honkai Impact 3rd",
+   "aliases": [
+    "HI3"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Wuthering Waves",
+   "aliases": [
+    "WuWa"
+   ],
+   "genres": [
+    "Action RPG",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tower of Fantasy",
+   "aliases": [
+    "ToF"
+   ],
+   "genres": [
+    "MMORPG",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Punishing: Gray Raven",
+   "aliases": [
+    "PGR"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Sky: Children of the Light",
+   "aliases": [
+    "Sky CoTL"
+   ],
+   "genres": [
+    "Adventure",
+    "Casual",
+    "Social"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Pokémon GO",
+   "aliases": [
+    "Pokemon GO"
+   ],
+   "genres": [
+    "Adventure",
+    "Casual",
+    "Social"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Marvel Contest of Champions",
+   "aliases": [
+    "MCOC"
+   ],
+   "genres": [
+    "Fighting",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Diablo Immortal",
+   "aliases": [],
+   "genres": [
+    "MMORPG",
+    "Action RPG"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Torchlight: Infinite",
+   "aliases": [],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Survivor.io",
+   "aliases": [],
+   "genres": [
+    "Casual",
+    "Roguelike"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Duty: Warzone",
+   "aliases": [
+    "Warzone",
+    "WARZONE"
+   ],
+   "genres": [
+    "Battle Royale",
+    "FPS"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Duty: Modern Warfare (2019)",
+   "aliases": [
+    "MW2019",
+    "COD MW 2019"
+   ],
+   "genres": [
+    "FPS",
+    "Campaign"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Call of Duty: Modern Warfare II (2022)",
+   "aliases": [
+    "MW2 2022",
+    "MWII"
+   ],
+   "genres": [
+    "FPS",
+    "Campaign"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 3595230
+  },
+  {
+   "name": "Call of Duty: Black Ops 6",
+   "aliases": [
+    "BO6",
+    "Black Ops 6"
+   ],
+   "genres": [
+    "FPS",
+    "Campaign"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Battlefield V",
+   "aliases": [
+    "BFV",
+    "BF5"
+   ],
+   "genres": [
+    "FPS",
+    "Battle Royale"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Battlefield 2042",
+   "aliases": [
+    "BF2042"
+   ],
+   "genres": [
+    "FPS",
+    "Battle Royale"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Battlefield 6",
+   "aliases": [
+    "BF6"
+   ],
+   "genres": [
+    "FPS"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Halo Infinite",
+   "aliases": [
+    "Halo"
+   ],
+   "genres": [
+    "FPS",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "The Finals",
+   "aliases": [
+    "THE FINALS"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Marvel Rivals",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "Hero Shooter"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Delta Force",
+   "aliases": [
+    "Delta Force: Hawk Ops"
+   ],
+   "genres": [
+    "FPS",
+    "Battle Royale",
+    "Tactical"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Arena Breakout",
+   "aliases": [
+    "Arena Breakout: Infinite"
+   ],
+   "genres": [
+    "FPS",
+    "Tactical"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Escape from Tarkov",
+   "aliases": [
+    "EFT",
+    "Tarkov"
+   ],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "Survival"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Paladins",
+   "aliases": [
+    "Paladins: Champions of the Realm"
+   ],
+   "genres": [
+    "FPS",
+    "Hero Shooter"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rogue Company",
+   "aliases": [],
+   "genres": [
+    "Shooter",
+    "Hero Shooter"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Warface",
+   "aliases": [
+    "Warface: Clutch"
+   ],
+   "genres": [
+    "FPS",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "CrossFire",
+   "aliases": [
+    "Crossfire"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Point Blank",
+   "aliases": [
+    "PB"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Quake Champions",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Enlisted",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "MilSim"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Insurgency: Sandstorm",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "MilSim"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Ready or Not",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Titanfall 2",
+   "aliases": [
+    "TitanFall 2"
+   ],
+   "genres": [
+    "FPS",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "community",
+   "server_note": "Official matchmaking was reduced; the Northstar community client keeps multiplayer alive."
+  },
+  {
+   "name": "Arma 3",
+   "aliases": [
+    "Arma III"
+   ],
+   "genres": [
+    "MilSim",
+    "Sandbox"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 107410
+  },
+  {
+   "name": "Rainbow Six Siege",
+   "aliases": [
+    "R6",
+    "R6S"
+   ],
+   "genres": [
+    "Tactical",
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 359550
+  },
+  {
+   "name": "Counter-Strike 1.6",
+   "aliases": [
+    "CS 1.6",
+    "CS16",
+    "کانتر ۱.۶",
+    "Counter-Strike"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 10,
+   "server_note": "Still hugely popular on community servers — Iranian server lists are community-maintained."
+  },
+  {
+   "name": "Counter-Strike: Condition Zero",
+   "aliases": [
+    "CZ",
+    "Condition Zero"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 80
+  },
+  {
+   "name": "Counter-Strike: Source",
+   "aliases": [
+    "CSS",
+    "CS:S"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 240
+  },
+  {
+   "name": "Call of Duty 4: Modern Warfare",
+   "aliases": [
+    "COD4",
+    "COD MW1"
+   ],
+   "genres": [
+    "FPS",
+    "Campaign"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 7940
+  },
+  {
+   "name": "Call of Duty: Modern Warfare 2 (2009)",
+   "aliases": [
+    "MW2 2009"
+   ],
+   "genres": [
+    "FPS"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 10180
+  },
+  {
+   "name": "Call of Duty: Modern Warfare 3 (2011)",
+   "aliases": [
+    "MW3 2011"
+   ],
+   "genres": [
+    "FPS"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 42680
+  },
+  {
+   "name": "Call of Duty: Black Ops II",
+   "aliases": [
+    "BO2",
+    "Black Ops 2"
+   ],
+   "genres": [
+    "FPS"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 202970
+  },
+  {
+   "name": "Stronghold Crusader HD",
+   "aliases": [
+    "Stronghold Crusader",
+    "کراسیدر"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "steam_appid": 40970,
+   "server_note": "A classic of Iranian LAN/GameRanger culture; multiplayer via virtual-LAN tools."
+  },
+  {
+   "name": "GTA: San Andreas Multiplayer (SA-MP)",
+   "aliases": [
+    "SA-MP",
+    "SAMP"
+   ],
+   "genres": [
+    "Open World",
+    "Roleplay"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community"
+  },
+  {
+   "name": "Grand Theft Auto V",
+   "aliases": [
+    "GTA V",
+    "GTA 5",
+    "GTA Online",
+    "جی‌تی‌ای فایو",
+    "FiveM"
+   ],
+   "genres": [
+    "Open World",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 271590,
+   "server_note": "GTA Online runs on Rockstar-hosted services; the large Iranian scene plays on community mods (FiveM, RageMP) — see their server lists."
+  },
+  {
+   "name": "Silkroad Online",
+   "aliases": [
+    "SRO",
+    "سیلک رود",
+    "Silkroad"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Enormously popular in Iran — mostly on community-run Iranian private servers in addition to the official service."
+  },
+  {
+   "name": "MU Online",
+   "aliases": [
+    "MU",
+    "مو آنلاین"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Popular in Iran mainly through community-run private servers."
+  },
+  {
+   "name": "Knight Online",
+   "aliases": [
+    "Knight",
+    "نایت آنلاین"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Popular in Iran mainly through community-run private servers."
+  },
+  {
+   "name": "Metin2",
+   "aliases": [
+    "Metin",
+    "متین ۲"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Popular in Iran mainly through community-run private servers."
+  },
+  {
+   "name": "Legend of Mir 2",
+   "aliases": [
+    "Mir 2",
+    "میر ۲",
+    "The Legend of Mir 2"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Classic of the Iranian private-server scene (سرورهای ایرانی)."
+  },
+  {
+   "name": "Legend of Mir 3",
+   "aliases": [
+    "Mir 3",
+    "میر ۳"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Classic of the Iranian private-server scene (سرورهای ایرانی)."
+  },
+  {
+   "name": "Lineage 2",
+   "aliases": [
+    "L2"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Played on official and community-run private servers; Iranian server lists are community-maintained."
+  },
+  {
+   "name": "Shaiya",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Played in Iran mainly on community-run private servers."
+  },
+  {
+   "name": "Ragnarok Online",
+   "aliases": [
+    "RO"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Official services plus community-run private servers."
+  },
+  {
+   "name": "Cabal Online",
+   "aliases": [
+    "Cabal"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Aion",
+   "aliases": [
+    "AION"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Albion Online",
+   "aliases": [],
+   "genres": [
+    "MMORPG",
+    "Sandbox"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Black Desert Online",
+   "aliases": [
+    "BDO"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 582660
+  },
+  {
+   "name": "Lost Ark",
+   "aliases": [],
+   "genres": [
+    "Action RPG",
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 1599340
+  },
+  {
+   "name": "Path of Exile",
+   "aliases": [
+    "PoE"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 238960
+  },
+  {
+   "name": "Path of Exile 2",
+   "aliases": [
+    "PoE2"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Final Fantasy XIV",
+   "aliases": [
+    "FFXIV",
+    "FF14"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "The Elder Scrolls Online",
+   "aliases": [
+    "ESO"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Lineage W",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "MU Archangel",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "StarCraft II",
+   "aliases": [
+    "SC2",
+    "Starcraft 2"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Warcraft III: Reforged",
+   "aliases": [
+    "WC3",
+    "Warcraft 3"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Heroes of the Storm",
+   "aliases": [
+    "HotS"
+   ],
+   "genres": [
+    "MOBA",
+    "Action"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Hearthstone",
+   "aliases": [
+    "HS"
+   ],
+   "genres": [
+    "Card",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Diablo III",
+   "aliases": [
+    "D3"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Diablo IV",
+   "aliases": [
+    "D4",
+    "Diablo 4"
+   ],
+   "genres": [
+    "Action RPG",
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Diablo II: Resurrected",
+   "aliases": [
+    "D2R"
+   ],
+   "genres": [
+    "Action RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "World of Tanks",
+   "aliases": [
+    "WoT"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "World of Warships",
+   "aliases": [
+    "WoWs"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "War Thunder",
+   "aliases": [
+    "WT"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 236390
+  },
+  {
+   "name": "Crossout",
+   "aliases": [],
+   "genres": [
+    "Vehicular Combat",
+    "MMO"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 386180
+  },
+  {
+   "name": "Phasmophobia",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 739630
+  },
+  {
+   "name": "Dead by Daylight",
+   "aliases": [
+    "DbD"
+   ],
+   "genres": [
+    "Horror",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 381210
+  },
+  {
+   "name": "Lethal Company",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 1966720
+  },
+  {
+   "name": "Content Warning",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "SCP: Secret Laboratory",
+   "aliases": [
+    "SCP:SL"
+   ],
+   "genres": [
+    "Horror",
+    "Social Deduction"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Don't Starve Together",
+   "aliases": [
+    "DST"
+   ],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 322330
+  },
+  {
+   "name": "Project Zomboid",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 108600
+  },
+  {
+   "name": "7 Days to Die",
+   "aliases": [
+    "7DtD"
+   ],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 251570
+  },
+  {
+   "name": "Valheim",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 892970
+  },
+  {
+   "name": "The Forest",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 242760
+  },
+  {
+   "name": "Raft",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Grounded",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Deep Rock Galactic",
+   "aliases": [
+    "DRG"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 548430
+  },
+  {
+   "name": "Risk of Rain 2",
+   "aliases": [
+    "RoR2"
+   ],
+   "genres": [
+    "Roguelike",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Left 4 Dead 2",
+   "aliases": [
+    "L4D2"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op",
+    "Horror"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 550
+  },
+  {
+   "name": "Killing Floor 2",
+   "aliases": [
+    "KF2"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op",
+    "Horror"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 232090
+  },
+  {
+   "name": "V Rising",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Palworld",
+   "aliases": [
+    "Pal World"
+   ],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 1623730
+  },
+  {
+   "name": "Conan Exiles",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 440900
+  },
+  {
+   "name": "DayZ",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 221100
+  },
+  {
+   "name": "Unturned",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Sandbox"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 304930
+  },
+  {
+   "name": "ARK: Survival Evolved",
+   "aliases": [
+    "ARK"
+   ],
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 346110
+  },
+  {
+   "name": "Terraria",
+   "aliases": [],
+   "genres": [
+    "Sandbox",
+    "Adventure",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private",
+   "steam_appid": 105600
+  },
+  {
+   "name": "Garry's Mod",
+   "aliases": [
+    "GMod"
+   ],
+   "genres": [
+    "Sandbox",
+    "Party"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 4000
+  },
+  {
+   "name": "It Takes Two",
+   "aliases": [],
+   "genres": [
+    "Co-op",
+    "Adventure"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 1426210
+  },
+  {
+   "name": "Monster Hunter: World",
+   "aliases": [
+    "MHW"
+   ],
+   "genres": [
+    "Action RPG",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 582010
+  },
+  {
+   "name": "Monster Hunter Wilds",
+   "aliases": [],
+   "genres": [
+    "Action RPG",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Elden Ring",
+   "aliases": [],
+   "genres": [
+    "Action RPG",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 1245620
+  },
+  {
+   "name": "eFootball",
+   "aliases": [
+    "PES",
+    "Pro Evolution Soccer",
+    "eFootball 2025",
+    "فوتبال"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "eFootball PES 2021",
+   "aliases": [
+    "PES 2021",
+    "PES21"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 1259970
+  },
+  {
+   "name": "Pro Evolution Soccer 2013",
+   "aliases": [
+    "PES 2013",
+    "PES13"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Still played online via community patches and virtual-LAN tools (GameRanger/Radmin) — a lasting Iranian scene."
+  },
+  {
+   "name": "EA SPORTS FC Mobile",
+   "aliases": [
+    "FIFA Mobile",
+    "FC Mobile"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Dream League Soccer",
+   "aliases": [
+    "DLS"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Top Eleven",
+   "aliases": [
+    "Top Eleven: Be a Football Manager"
+   ],
+   "genres": [
+    "Sports",
+    "Management"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Online Soccer Manager",
+   "aliases": [
+    "OSM"
+   ],
+   "genres": [
+    "Sports",
+    "Management"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Head Ball 2",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Football",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Soccer Stars",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Football",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Basketball Stars",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "8 Ball Pool",
+   "aliases": [
+    "هشت توپ"
+   ],
+   "genres": [
+    "Sports",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "NBA 2K25",
+   "aliases": [
+    "2K25"
+   ],
+   "genres": [
+    "Sports",
+    "Basketball"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rocket League",
+   "aliases": [
+    "RL"
+   ],
+   "genres": [
+    "Sports",
+    "Vehicular",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 252950
+  },
+  {
+   "name": "Asphalt 9: Legends",
+   "aliases": [
+    "Asphalt 9"
+   ],
+   "genres": [
+    "Racing",
+    "Arcade"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Asphalt 8: Airborne",
+   "aliases": [
+    "Asphalt 8"
+   ],
+   "genres": [
+    "Racing",
+    "Arcade"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Real Racing 3",
+   "aliases": [
+    "RR3"
+   ],
+   "genres": [
+    "Racing",
+    "Simulation"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "CSR Racing 2",
+   "aliases": [
+    "CSR2"
+   ],
+   "genres": [
+    "Racing",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "CarX Drift Racing Online",
+   "aliases": [
+    "CarX Drift"
+   ],
+   "genres": [
+    "Racing",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "CarX Street",
+   "aliases": [],
+   "genres": [
+    "Racing",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Racing Master",
+   "aliases": [],
+   "genres": [
+    "Racing",
+    "Simulation"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mario Kart 8 Deluxe",
+   "aliases": [
+    "MK8D"
+   ],
+   "genres": [
+    "Racing",
+    "Party"
+   ],
+   "platforms": [
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Forza Horizon 5",
+   "aliases": [
+    "FH5"
+   ],
+   "genres": [
+    "Racing",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 1551360
+  },
+  {
+   "name": "Forza Motorsport",
+   "aliases": [
+    "Forza Motorsport (2023)"
+   ],
+   "genres": [
+    "Racing",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "The Crew Motorfest",
+   "aliases": [],
+   "genres": [
+    "Racing",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Trackmania",
+   "aliases": [
+    "TrackMania (2020)"
+   ],
+   "genres": [
+    "Racing",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Assetto Corsa",
+   "aliases": [],
+   "genres": [
+    "Racing",
+    "Simulation"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 244210
+  },
+  {
+   "name": "Wreckfest",
+   "aliases": [],
+   "genres": [
+    "Racing",
+    "Vehicular Combat"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 228380
+  },
+  {
+   "name": "Euro Truck Simulator 2",
+   "aliases": [
+    "ETS2"
+   ],
+   "genres": [
+    "Simulation",
+    "Driving",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 227300,
+   "server_note": "World of Trucks + in-game Convoy multiplayer; no public server CIDRs are published."
+  },
+  {
+   "name": "American Truck Simulator",
+   "aliases": [
+    "ATS"
+   ],
+   "genres": [
+    "Simulation",
+    "Driving",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 270880
+  },
+  {
+   "name": "Age of Empires II: Definitive Edition",
+   "aliases": [
+    "AoE2 DE",
+    "Age of Empires 2"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 813780
+  },
+  {
+   "name": "Age of Empires IV",
+   "aliases": [
+    "AoE4"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 1466860
+  },
+  {
+   "name": "Command & Conquer: Red Alert 2",
+   "aliases": [
+    "Red Alert 2",
+    "RA2",
+    "Yuri's Revenge"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community",
+   "server_note": "Online play runs through the community CnCNet service."
+  },
+  {
+   "name": "Civilization VI",
+   "aliases": [
+    "Civ 6",
+    "Sid Meier's Civilization VI"
+   ],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private",
+   "steam_appid": 289070
+  },
+  {
+   "name": "Travian",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Web"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "OGame",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Web"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Street Fighter 6",
+   "aliases": [
+    "SF6"
+   ],
+   "genres": [
+    "Fighting",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tekken 8",
+   "aliases": [
+    "TK8"
+   ],
+   "genres": [
+    "Fighting",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mortal Kombat 11",
+   "aliases": [
+    "MK11"
+   ],
+   "genres": [
+    "Fighting"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Guilty Gear Strive",
+   "aliases": [
+    "GGST"
+   ],
+   "genres": [
+    "Fighting",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Brawlhalla",
+   "aliases": [],
+   "genres": [
+    "Fighting",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Marvel Snap",
+   "aliases": [],
+   "genres": [
+    "Card",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Yu-Gi-Oh! Master Duel",
+   "aliases": [
+    "Master Duel"
+   ],
+   "genres": [
+    "Card",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Yu-Gi-Oh! Duel Links",
+   "aliases": [
+    "Duel Links"
+   ],
+   "genres": [
+    "Card",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Magic: The Gathering Arena",
+   "aliases": [
+    "MTG Arena"
+   ],
+   "genres": [
+    "Card",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "UNO!",
+   "aliases": [
+    "UNO Mobile"
+   ],
+   "genres": [
+    "Card",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "MONOPOLY GO!",
+   "aliases": [
+    "Monopoly GO"
+   ],
+   "genres": [
+    "Board",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Coin Master",
+   "aliases": [],
+   "genres": [
+    "Casual",
+    "Base Building"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Ludo King",
+   "aliases": [],
+   "genres": [
+    "Board",
+    "Party"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Candy Crush Saga",
+   "aliases": [],
+   "genres": [
+    "Puzzle",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Township",
+   "aliases": [],
+   "genres": [
+    "Farming",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rush Royale",
+   "aliases": [],
+   "genres": [
+    "Card",
+    "Tower Defense"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Summoners War: Sky Arena",
+   "aliases": [
+    "Summoners War"
+   ],
+   "genres": [
+    "RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Raid: Shadow Legends",
+   "aliases": [
+    "RAID"
+   ],
+   "genres": [
+    "RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Arknights",
+   "aliases": [],
+   "genres": [
+    "Tower Defense",
+    "RPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Azur Lane",
+   "aliases": [],
+   "genres": [
+    "Shooter",
+    "RPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Epic Seven",
+   "aliases": [],
+   "genres": [
+    "RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Growtopia",
+   "aliases": [],
+   "genres": [
+    "Sandbox",
+    "MMO"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "WorldCraft: 3D Build & Craft",
+   "aliases": [
+    "WorldCraft"
+   ],
+   "genres": [
+    "Sandbox",
+    "Party"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Dragon City",
+   "aliases": [],
+   "genres": [
+    "Casual",
+    "Social"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Hunt: Showdown",
+   "aliases": [
+    "Hunt Showdown 1896"
+   ],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "Horror"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Dark and Darker",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "Tactical",
+    "Dungeon"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "SCUM",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Once Human",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Open World",
+    "MMO"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Guild Wars 2",
+   "aliases": [
+    "GW2"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Blade & Soul",
+   "aliases": [],
+   "genres": [
+    "MMORPG",
+    "Action"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "EVE Online",
+   "aliases": [],
+   "genres": [
+    "MMORPG",
+    "Sci-Fi",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Old School RuneScape",
+   "aliases": [
+    "OSRS"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "MapleStory",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Throne and Liberty",
+   "aliases": [
+    "TL"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "New World: Aeternum",
+   "aliases": [
+    "New World"
+   ],
+   "genres": [
+    "MMORPG",
+    "Survival"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Fallout 76",
+   "aliases": [
+    "FO76"
+   ],
+   "genres": [
+    "Survival",
+    "Open World"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Helldivers 2",
+   "aliases": [
+    "HD2"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 553850
+  },
+  {
+   "name": "Payday 2",
+   "aliases": [
+    "PD2"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 218620
+  },
+  {
+   "name": "Payday 3",
+   "aliases": [
+    "PD3"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "World War Z",
+   "aliases": [
+    "WWZ"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op",
+    "Horror"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Warhammer 40,000: Darktide",
+   "aliases": [
+    "Darktide"
+   ],
+   "genres": [
+    "Shooter",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Warhammer 40,000: Space Marine 2",
+   "aliases": [
+    "SM2"
+   ],
+   "genres": [
+    "Action",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Borderlands 2",
+   "aliases": [],
+   "genres": [
+    "Shooter",
+    "Co-op",
+    "RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 49520
+  },
+  {
+   "name": "Borderlands 3",
+   "aliases": [],
+   "genres": [
+    "Shooter",
+    "Co-op",
+    "RPG"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 397540
+  },
+  {
+   "name": "Portal 2",
+   "aliases": [],
+   "genres": [
+    "Puzzle",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 620
+  },
+  {
+   "name": "Chivalry 2",
+   "aliases": [],
+   "genres": [
+    "Fighting",
+    "Melee"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "MORDHAU",
+   "aliases": [
+    "Mordhau"
+   ],
+   "genres": [
+    "Fighting",
+    "Melee"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "For Honor",
+   "aliases": [],
+   "genres": [
+    "Fighting",
+    "Melee"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Company of Heroes 3",
+   "aliases": [
+    "CoH3"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tempest Rising",
+   "aliases": [],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Art of War 3",
+   "aliases": [
+    "Art of War 3: PvP RTS"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Cyber Hunter",
+   "aliases": [],
+   "genres": [
+    "Battle Royale",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Creative Destruction",
+   "aliases": [
+    "CD"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Building"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Super Mecha Champions",
+   "aliases": [],
+   "genres": [
+    "Battle Royale",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tacticool",
+   "aliases": [
+    "Tacticool: Tactical Shooter"
+   ],
+   "genres": [
+    "Shooter",
+    "Tactical"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Combat Master",
+   "aliases": [
+    "Combat Master Mobile FPS"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Shadowgun Legends",
+   "aliases": [],
+   "genres": [
+    "FPS",
+    "MMO"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Hill Climb Racing 2",
+   "aliases": [
+    "HCR2"
+   ],
+   "genres": [
+    "Racing",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tank Stars",
+   "aliases": [],
+   "genres": [
+    "Arcade",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Golf Clash",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Golf Battle",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Mini Football",
+   "aliases": [
+    "Mini Football: Mobile Soccer"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Tennis Clash",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Vive Le Football",
+   "aliases": [
+    "VLF"
+   ],
+   "genres": [
+    "Sports",
+    "Football"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Perfect Kick 2",
+   "aliases": [
+    "PK2"
+   ],
+   "genres": [
+    "Sports",
+    "Football",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Empires & Puzzles",
+   "aliases": [],
+   "genres": [
+    "Puzzle",
+    "RPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Forge of Empires",
+   "aliases": [
+    "FoE"
+   ],
+   "genres": [
+    "Strategy",
+    "4X"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Smite 2",
+   "aliases": [
+    "SMITE 2"
+   ],
+   "genres": [
+    "MOBA",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Realm Royale Reforged",
+   "aliases": [
+    "Realm Royale"
+   ],
+   "genres": [
+    "Battle Royale",
+    "Fantasy"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Splitgate",
+   "aliases": [
+    "Splitgate: Arena Warfare"
+   ],
+   "genres": [
+    "FPS",
+    "Competitive"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Predecessor",
+   "aliases": [],
+   "genres": [
+    "MOBA",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Pokémon TCG Pocket",
+   "aliases": [
+    "Pokemon TCG Pocket"
+   ],
+   "genres": [
+    "Card",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Warcraft Rumble",
+   "aliases": [],
+   "genres": [
+    "Strategy",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "blizzard"
+  },
+  {
+   "name": "Command & Conquer: Rivals",
+   "aliases": [
+    "C&C Rivals"
+   ],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Northgard",
+   "aliases": [],
+   "genres": [
+    "RTS",
+    "Strategy"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Worms W.M.D",
+   "aliases": [
+    "Worms WMD"
+   ],
+   "genres": [
+    "Strategy",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Worms Armageddon",
+   "aliases": [
+    "WA"
+   ],
+   "genres": [
+    "Strategy",
+    "Party"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "community"
+  },
+  {
+   "name": "ShellShock Live",
+   "aliases": [
+    "SSL"
+   ],
+   "genres": [
+    "Strategy",
+    "Party"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "War Machines",
+   "aliases": [
+    "War Machines: Tank Battle"
+   ],
+   "genres": [
+    "Vehicular Combat",
+    "Action"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Rocket League Sideswipe",
+   "aliases": [
+    "RL Sideswipe"
+   ],
+   "genres": [
+    "Sports",
+    "Vehicular"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Crash Team Racing Nitro-Fueled",
+   "aliases": [
+    "CTR NF"
+   ],
+   "genres": [
+    "Racing",
+    "Party"
+   ],
+   "platforms": [
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "KartRider Rush+",
+   "aliases": [
+    "KartRider"
+   ],
+   "genres": [
+    "Racing",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Ni no Kuni: Cross Worlds",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Ragnarok M: Eternal Love",
+   "aliases": [
+    "Ragnarok Mobile"
+   ],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Perfect World Mobile",
+   "aliases": [],
+   "genres": [
+    "MMORPG"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Dislyte",
+   "aliases": [],
+   "genres": [
+    "RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Reverse: 1999",
+   "aliases": [
+    "Reverse 1999"
+   ],
+   "genres": [
+    "RPG",
+    "Turn-based"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Goddess of Victory: NIKKE",
+   "aliases": [
+    "NIKKE"
+   ],
+   "genres": [
+    "Shooter",
+    "RPG"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "AFK Journey",
+   "aliases": [],
+   "genres": [
+    "RPG",
+    "Casual"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Red Dead Online",
+   "aliases": [
+    "RDO"
+   ],
+   "genres": [
+    "Open World",
+    "Action"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Stardew Valley",
+   "aliases": [],
+   "genres": [
+    "Farming",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console",
+    "Mobile"
+   ],
+   "server_source": "private",
+   "steam_appid": 413150
+  },
+  {
+   "name": "Sons of the Forest",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private",
+   "steam_appid": 1326470
+  },
+  {
+   "name": "Green Hell",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Stranded Deep",
+   "aliases": [],
+   "genres": [
+    "Survival",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Space Engineers",
+   "aliases": [],
+   "genres": [
+    "Sandbox",
+    "Co-op",
+    "Sci-Fi"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Scrap Mechanic",
+   "aliases": [],
+   "genres": [
+    "Sandbox",
+    "Building",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Trailmakers",
+   "aliases": [],
+   "genres": [
+    "Building",
+    "Racing"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Speedrunners",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Racing"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Ultimate Chicken Horse",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Platformer"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Gang Beasts",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Fighting"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 285900
+  },
+  {
+   "name": "Stick Fight: The Game",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Fighting"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Duck Game",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Fighting"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Golf It!",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Party"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Golf With Your Friends",
+   "aliases": [],
+   "genres": [
+    "Sports",
+    "Party"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Overcooked! 2",
+   "aliases": [
+    "Overcooked 2"
+   ],
+   "genres": [
+    "Party",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 728880
+  },
+  {
+   "name": "PlateUp!",
+   "aliases": [],
+   "genres": [
+    "Party",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Unrailed!",
+   "aliases": [
+    "Unrailed"
+   ],
+   "genres": [
+    "Party",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Demonologist",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "The Ghost - Co-op Horror",
+   "aliases": [
+    "The Ghost"
+   ],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Specimen Zero",
+   "aliases": [
+    "Specimen Zero - Online Horror"
+   ],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Horrorfield",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Social Deduction"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Identity V",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Social Deduction"
+   ],
+   "platforms": [
+    "Mobile",
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Dead by Daylight Mobile",
+   "aliases": [
+    "DbD Mobile"
+   ],
+   "genres": [
+    "Horror",
+    "Competitive"
+   ],
+   "platforms": [
+    "Mobile"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Propnight",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Party"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Devour",
+   "aliases": [],
+   "genres": [
+    "Horror",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC"
+   ],
+   "server_source": "private"
+  },
+  {
+   "name": "Warhammer: Vermintide 2",
+   "aliases": [
+    "Vermintide 2"
+   ],
+   "genres": [
+    "Action",
+    "Co-op"
+   ],
+   "platforms": [
+    "PC",
+    "Console"
+   ],
+   "server_source": "private",
+   "steam_appid": 552500
+  }
+ ]
 }

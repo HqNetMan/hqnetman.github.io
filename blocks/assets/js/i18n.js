@@ -14,7 +14,10 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "Games",
       nav_services: "Services",
+      nav_dns: "DNS",
       nav_about: "About",
+      btn_report: "Report a fix",
+      report_link: "Something wrong with these ranges?",
       search_ph: "Search a country or code…",
 
       hero_kicker: "HqNetMan · country IP blocks",
@@ -110,7 +113,10 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "بازی‌ها",
       nav_services: "سرویس‌ها",
+      nav_dns: "DNS",
       nav_about: "درباره",
+      btn_report: "گزارش اصلاح",
+      report_link: "در این بازه‌ها اشتباهی هست؟",
       search_ph: "جست‌وجوی کشور یا کد…",
 
       hero_kicker: "HqNetMan · بازه‌های IP کشورها",
@@ -206,7 +212,10 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "الألعاب",
       nav_services: "الخدمات",
+      nav_dns: "DNS",
       nav_about: "حول الموقع",
+      btn_report: "إبلاغ عن تصحيح",
+      report_link: "هل هناك خطأ في هذه النطاقات؟",
       search_ph: "ابحث عن دولة أو رمز…",
 
       hero_kicker: "HqNetMan · نطاقات الدول",

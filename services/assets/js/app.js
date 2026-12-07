@@ -6,7 +6,6 @@ const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
 const fdate = (...a) => I18N.fmtDate(...a);
-const REPO = (window.HQ_CONFIG && window.HQ_CONFIG.REPO) || "https://github.com/HqNetMan/hqnetman.github.io";
 
 /* ---------------- utils ---------------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -53,10 +52,8 @@ function copyBtn(text, titleKey = "copy") {
   return `<button class="copy-btn" data-copy="${esc(text)}" title="${title}" aria-label="${title}">${COPY_SVG}</button>`;
 }
 
-const ADD_SERVICE_URL = `${REPO}/issues/new?template=add-service.yml`;
-
 function addServiceLink(txtKey) {
-  return `<a href="${ADD_SERVICE_URL}" target="_blank" rel="noopener">${t(txtKey)}</a>`;
+  return `<button type="button" class="linklike" data-hqopen="service">${t(txtKey)}</button>`;
 }
 
 const PENCIL_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 3 3" stroke="currentColor" stroke-width="1.8"/></svg>`;
@@ -286,7 +283,7 @@ async function renderDetail(slug) {
     const d = await jget(`data/services/${slug}.json`);
     $app.innerHTML = detailHTML(d.service);
     bindCopy();
-    document.getElementById("btn-correct")?.addEventListener("click", () => window.HQSubmit?.open("service"));
+    document.getElementById("btn-correct")?.addEventListener("click", () => window.HQSubmit?.open("service", { name: d.service.name }));
   } catch {
     $app.innerHTML = `<div class="empty" style="padding-top:80px"><div class="big">🛰️</div>${t("service_missing")}<br>${addServiceLink("add_link")}</div>`;
   }
@@ -370,3 +367,13 @@ searchInput.placeholder = t("search_ph");
 window.addEventListener("hashchange", route);
 route();
 bindCopy();
+
+/* anonymous contribution: top-bar button + any rendered [data-hqopen] */
+document.getElementById("btn-add")?.addEventListener("click", () => window.HQSubmit?.open("service"));
+$app.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-hqopen]");
+  if (!el) return;
+  let prefill = {};
+  if (el.dataset.prefill) { try { prefill = JSON.parse(el.dataset.prefill); } catch { /* ignore */ } }
+  window.HQSubmit?.open(el.dataset.hqopen, prefill);
+});

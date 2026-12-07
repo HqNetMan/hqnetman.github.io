@@ -5,8 +5,16 @@
    version bump = cache bust */
 "use strict";
 
-const VER = "gdb-v4";
-const STATIC = ["index.html", "assets/css/style.css", "assets/js/app.js", "assets/js/i18n.js"];
+const VER = "gdb-v5";
+const STATIC = [
+  "index.html",
+  "assets/css/style.css",
+  "assets/js/app.js",
+  "assets/js/i18n.js",
+  "../assets/js/config.js",
+  "../assets/js/hq-submit.js",
+  "../assets/hq-submit.css",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VER).then((c) => c.addAll(STATIC)).then(() => self.skipWaiting()));

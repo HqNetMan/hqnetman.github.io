@@ -516,3 +516,12 @@ section.block > .sub { color: var(--faint); font-size: 13px; margin: 0 0 14px; }
   .svc-grid { grid-template-columns: 1fr; }
   .detail-hero .svc-poster { width: 84px; font-size: 30px; }
 }
+
+/* inline text-button that opens the anonymous form */
+.linklike {
+  background: none; border: none; padding: 0; margin: 0;
+  color: var(--mint, #3ae8ac); font: inherit; font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.linklike:hover { text-decoration: none; filter: brightness(1.15); }

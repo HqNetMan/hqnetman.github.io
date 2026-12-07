@@ -712,7 +712,7 @@ def main():
             "name": name,
             "aliases": s.get("aliases", []),
             "genres": s.get("genres", []),
-            "platforms": ["PC"],
+            "platforms": s.get("platforms", ["PC"]),
             "release_year": None,
             "icon": None,
             "cover": None,

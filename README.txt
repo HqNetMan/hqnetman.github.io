@@ -32,23 +32,26 @@ THE THREE SECTIONS
      combined.txt, FireHOL-compatible ipv4.netset and blocks.json.
 
 ANONYMOUS SUBMISSIONS (no account needed)
-  Every section has a "Contribute / Add" button that opens an anonymous form.
-  To receive submissions, configure ONE value:
-      1) Create a free form at https://formspree.io (owner account only —
-         visitors never need one).
-      2) Copy the form endpoint (looks like https://formspree.io/f/xkdoabce).
-      3) Paste it into  assets/js/config.js  →  FORM_ENDPOINT.
-  Submissions then arrive in your Formspree dashboard/inbox. Any endpoint that
-  accepts a plain HTTP POST of form fields works too (e.g. a Google Apps
-  Script web app). If the field is empty, the form offers copy-as-JSON /
-  download / e-mail fallbacks instead — nothing is lost.
-  GitHub users can also submit via the issue templates:
-      .github/ISSUE_TEMPLATE/add-game.yml
-      .github/ISSUE_TEMPLATE/edit-game.yml
-      .github/ISSUE_TEMPLATE/add-service.yml
-  Issues are parsed automatically by .github/workflows/issue-submissions.yml,
-  validated, committed to pipeline/overrides/user-submissions/ and merged by
-  the next build. Results are posted as a comment on the issue.
+  Every section has a "Contribute / Add / Report a fix" button that opens an
+  anonymous on-site form: fill the fields, press Send — that's all. Visitors
+  NEVER need an account (no GitHub, nothing). You configure ONE value in
+  assets/js/config.js:
+
+      SUBMIT_MODE = "formsubmit"  SUBMIT_TO = your e-mail (e.g. "me@gmail.com")
+          -> submissions arrive in your inbox. NO signup at all: the very
+             first submission just emails you an activation link.
+      SUBMIT_MODE = "telegram"    SUBMIT_TO = "BOT_TOKEN:CHAT_ID" (one string,
+          split on the LAST colon) -> each submission arrives as a Telegram
+          message to your bot.
+      SUBMIT_MODE = "url"         SUBMIT_TO = any POST endpoint
+          (Formspree form, Google Apps Script web app, your own backend).
+      SUBMIT_MODE = ""            -> remote sending off; the form keeps the
+          entry in the visitor's browser with copy / download / e-mail
+          options — nothing is lost.
+
+  Optionally, GitHub users can also use the issue templates (processed by
+  .github/workflows/issue-submissions.yml → validated → committed to
+  pipeline/overrides/user-submissions/ → merged in the next build).
 
 API ENDPOINTS (all static JSON/text, open CORS, no key)
   Games:    gamenetdb/data/index.json · gamenetdb/data/games.json
@@ -117,23 +120,24 @@ Pages پروژه است و سه بخش دادهٔ باز به‌همراه صف�
      netset سازگار با FireHOL و blocks.json.
 
 ثبت ناشناس داده (بدون نیاز به حساب)
-  هر بخش دکمهٔ «مشارکت/افزودن» دارد که فرم ناشناس را باز می‌کند. برای دریافت
-  ثبت‌ها فقط یک مقدار تنظیم کنید:
-      ۱) در https://formspree.io یک فرم رایگان بسازید (فقط حساب شما لازم است؛
-         بازدیدکننده‌ها هیچ حسابی نیاز ندارند).
-      ۲) آدرس اندپوینت فرم را کپی کنید (مثل https://formspree.io/f/xkdoabce).
-      ۳) آن را در  assets/js/config.js  →  FORM_ENDPOINT  بچسبانید.
-  ثبت‌ها در داشبورد/ایمیل Formspree شما می‌رسند. هر اندپوینتی که POST سادهٔ
-  فرم را بپذیرد هم کار می‌کند (مثل Google Apps Script). اگر این فیلد خالی
-  باشد، فرم گزینه‌های «کپی JSON»، «دانلود فایل» و «ایمیل» را پیشنهاد می‌دهد —
-  هیچ داده‌ای از دست نمی‌رود.
-  کاربران گیت‌هاب می‌توانند از فرم‌های Issue استفاده کنند:
-      .github/ISSUE_TEMPLATE/add-game.yml
-      .github/ISSUE_TEMPLATE/edit-game.yml
-      .github/ISSUE_TEMPLATE/add-service.yml
-  هر Issue به‌طور خودکار با issue-submissions.yml پردازش، اعتبارسنجی، در
-  pipeline/overrides/user-submissions/ کامیت و در بیلد بعدی ادغام می‌شود؛
-  نتیجه به‌صورت کامنت روی همان Issue اعلام می‌شود.
+  هر سه بخش دکمهٔ «مشارکت / افزودن / گزارش اصلاح» دارند که فرم ناشناس داخل سایت
+  را باز می‌کند: فیلدها را پر کنید، دکمهٔ ارسال را بزنید — همین. بازدیدکننده
+  هیچ حسابی نیاز ندارد (حتی گیت‌هاب، هیچ). شما فقط «یک مقدار» در
+  assets/js/config.js تنظیم می‌کنید:
+
+      SUBMIT_MODE = "formsubmit"   SUBMIT_TO = ایمیل شما (مثل "me@gmail.com")
+          -> ثبت‌ها به صندوق ایمیل شما می‌رسند. هیچ ثبت‌نامی لازم نیست:
+             اولین ارسال فقط یک لینک فعال‌سازی برایتان ایمیل می‌کند.
+      SUBMIT_MODE = "telegram"     SUBMIT_TO = "BOT_TOKEN:CHAT_ID" (یک رشته،
+          جداکننده آخرین ':') -> هر ثبت به‌صورت پیام تلگرام به بات شما می‌رسد.
+      SUBMIT_MODE = "url"          SUBMIT_TO = هر اندپوینت POST
+          (فرم Formspree، وب‌اپ Google Apps Script، بک‌اند خودتان).
+      SUBMIT_MODE = ""             -> ارسال از دور خاموش؛ فرم ثبت‌ها را در
+          مرورگر کاربر نگه می‌دارد (کپی / دانلود / ایمیل) — هیچ چیزی نمی‌پرد.
+
+  اختیاری: کاربران گیت‌هاب می‌توانند از فرم‌های Issue هم استفاده کنند
+  (پردازش خودکار با issue-submissions.yml → اعتبارسنجی → کامیت در
+  pipeline/overrides/user-submissions/ → ادغام در بیلد بعدی).
 
 اندپوینت‌های API (همه JSON/متن استاتیک، CORS باز، بدون کلید)
   بازی‌ها:    gamenetdb/data/index.json · gamenetdb/data/games.json
@@ -202,22 +206,23 @@ Pages پروژه است و سه بخش دادهٔ باز به‌همراه صف�
      وnetset متوافقة مع FireHOL وblocks.json.
 
 الإرسال المجهول (دون حساب)
-  لكل قسم زر «ساهم / أضف» يفتح نموذجاً مجهولاً. لاستقبال الإرسالات اضبط قيمة
-  واحدة فقط:
-      1) أنشئ نموذجاً مجانياً على https://formspree.io (حساب المالك فقط —
-         الزوار لا يحتاجون حساباً إطلاقاً).
-      2) انسخ رابط النموذج (مثل https://formspree.io/f/xkdoabce).
-      3) الصقه في  assets/js/config.js  →  FORM_ENDPOINT.
-  تصلك الإرسالات في لوحة Formspree أو بريدك. أي رابط يقبل POST عادياً بحقول
-  نموذج يعمل أيضاً (مثل Google Apps Script). وإذا كان الحقل فارغاً، يعرض
-  النموذج بدائل: نسخ JSON أو تنزيل الملف أو البريد الإلكتروني — لا يضيع شيء.
-  مستخدمو GitHub يمكنهم الإرسال عبر نماذج الإبلاغ:
-      .github/ISSUE_TEMPLATE/add-game.yml
-      .github/ISSUE_TEMPLATE/edit-game.yml
-      .github/ISSUE_TEMPLATE/add-service.yml
-  تُعالج الإبلاغات تلقائياً بواسطة issue-submissions.yml، وتُفحص، وتُرفع إلى
-  pipeline/overrides/user-submissions/، وتُدمج في البناء التالي، ويُعلن النتيجة
-  كتعليق على الإبلاغ.
+  لكل قسم زر «ساهم / أضف / إبلاغ عن تصحيح» يفتح نموذجاً مجهولاً داخل الموقع:
+  املأ الحقول واضغط إرسال — هذا كل شيء. الزائر لا يحتاج أي حساب إطلاقاً
+  (لا GitHub ولا غيره). أنت تضبط قيمة واحدة فقط في assets/js/config.js:
+
+      SUBMIT_MODE = "formsubmit"   SUBMIT_TO = بريدك (مثل "me@gmail.com")
+          -> تصلك الإرسالات إلى صندوق بريدك. بلا أي تسجيل: أول إرسال فقط
+             يكتب لك رسالة تفعيل.
+      SUBMIT_MODE = "telegram"     SUBMIT_TO = "BOT_TOKEN:CHAT_ID" (سلسلة
+          واحدة، الفاصل آخر ':') -> كل إرسال يصلك رسالة على تيليجرام بوتك.
+      SUBMIT_MODE = "url"          SUBMIT_TO = أي رابط POST
+          (نموذج Formspree، تطبيق Google Apps Script، خادمك الخاص).
+      SUBMIT_MODE = ""             -> الإرسال البعيد متوقف؛ يحفظ النموذج
+          الإدخال في متصفح الزائر (نسخ / تنزيل / بريد) — لا يضيع شيء.
+
+  اختياري: مستخدمو GitHub يمكنهم استخدام نماذج الإبلاغ أيضاً (تُعالج
+  تلقائياً بواسطة issue-submissions.yml → فحص → رفع إلى
+  pipeline/overrides/user-submissions/ → دمج في البناء التالي).
 
 واجهات API (كلها JSON/نص ثابت، CORS مفتوح، بلا مفتاح)
   الألعاب:    gamenetdb/data/index.json · gamenetdb/data/games.json

@@ -15,6 +15,7 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "Games",
       nav_blocks: "Country blocks",
+      nav_dns: "DNS",
       nav_about: "About",
       btn_add: "Add a service",
       search_ph: "Search services and domains…",
@@ -52,6 +53,7 @@ const I18N = (() => {
       cat_gaming: "Gaming",
       cat_dev: "Dev tools",
       cat_community: "Community",
+      cat_iran: "Iranian services",
 
       sort_name: "Sort: name",
       sort_cidrs: "Most ranges",
@@ -118,6 +120,7 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "بازی‌ها",
       nav_blocks: "بازه‌های کشوری",
+      nav_dns: "DNS",
       nav_about: "درباره",
       btn_add: "افزودن سرویس",
       search_ph: "جست‌وجوی سرویس‌ها و دامنه‌ها…",
@@ -155,6 +158,7 @@ const I18N = (() => {
       cat_gaming: "بازی",
       cat_dev: "ابزار توسعه",
       cat_community: "جامعه",
+      cat_iran: "سرویس‌های ایرانی",
 
       sort_name: "مرتب‌سازی: نام",
       sort_cidrs: "بیشترین بازه",
@@ -221,6 +225,7 @@ const I18N = (() => {
       nav_home: "HqNetMan",
       nav_games: "الألعاب",
       nav_blocks: "نطاقات الدول",
+      nav_dns: "DNS",
       nav_about: "حول الموقع",
       btn_add: "أضف خدمة",
       search_ph: "ابحث في الخدمات والدومينات…",
@@ -258,6 +263,7 @@ const I18N = (() => {
       cat_gaming: "الألعاب",
       cat_dev: "أدوات التطوير",
       cat_community: "من المجتمع",
+      cat_iran: "الخدمات الإيرانية",
 
       sort_name: "الترتيب: الاسم",
       sort_cidrs: "الأكثر نطاقات",

@@ -9,7 +9,7 @@ name: Build & deploy site
 on:
   push:
     branches: [main]
-    paths: ["index.html", "assets/**", "gamenetdb/**", "services/**", "blocks/**", "pipeline/**", "schema/**", ".github/workflows/**"]
+    paths: ["index.html", "assets/**", "gamenetdb/**", "services/**", "blocks/**", "dns/**", "pipeline/**", "schema/**", ".github/workflows/**"]
   schedule:
     - cron: "30 3 * * *"   # nightly cache-first rebuild — only expired TTLs refetch
   workflow_dispatch:
@@ -72,6 +72,9 @@ jobs:
           fi
           python3 pipeline/build_services.py $ARGS
 
+      - name: Build DNS directory (DNSDB)
+        run: python3 pipeline/build_dns.py
+
       - name: Build country blocks (CountryBlocks, from the five RIR daily files)
         run: |
           ARGS=""
@@ -111,7 +114,7 @@ jobs:
       - name: Assemble site (dist/)
         run: |
           mkdir -p dist
-          cp -r index.html assets gamenetdb services blocks dist/
+          cp -r index.html assets gamenetdb services blocks dns dist/
           touch dist/.nojekyll
 
       - name: Upload pages artifact
