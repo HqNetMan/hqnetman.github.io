@@ -1,0 +1,60 @@
+name: Add a service
+description: "Submit data for an online service that is missing (domains / CIDR ranges / sources). An action queues it for the pipeline. For anonymous submission without a GitHub account, use the \"Add a service\" button on the site instead."
+title: "[Service] "
+labels: ["add-service"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Service name
+      description: Exact name (e.g. Proton VPN, Riot Games, Blizzard Battle.net)
+      placeholder: e.g. Proton VPN
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - web
+        - cloud
+        - messaging
+        - social
+        - ai
+        - streaming
+        - gaming
+        - dev
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: domains
+    attributes:
+      label: Service domains
+      description: One per line. Wildcards allowed.
+      placeholder: |
+        protonvpn.com
+        *.protonvpn.com
+    validations:
+      required: false
+  - type: textarea
+    id: cidrs
+    attributes:
+      label: CIDR ranges
+      description: One per line (IPv4 or IPv6), with the owning ASN/organization in parentheses if known.
+      placeholder: |
+        185.159.156.0/22 (Proton AG)
+        2a0e:fd00::/29
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Where did this data come from? Links required (official status page, docs, ASN lookup...).
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

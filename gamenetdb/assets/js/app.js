@@ -6,7 +6,7 @@ const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
 const fdate = (...a) => I18N.fmtDate(...a);
-const REPO = "https://github.com/HqNetMan/hqnetman.github.io";
+const REPO = (window.HQ_CONFIG && window.HQ_CONFIG.REPO) || "https://github.com/HqNetMan/hqnetman.github.io";
 
 /* ---------------- utils ---------------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -210,6 +210,10 @@ function renderHome() {
         <span class="stat-chip"><span class="num">${pops}</span><span class="lbl">${t("stat_pops")}</span></span>
         ${gen ? `<span class="stat-chip updated"><span class="num">${t("stat_updated", { d: fdate(gen) })}</span></span>` : ""}
       </div>
+      <div class="anon-cta">
+        <span>${t("anon_cta")}</span>
+        <button type="button" class="btn-anon" id="btn-anon">${t("anon_cta_link")}</button>
+      </div>
     </div>
 
     <div class="feat-grid">${featureCards()}</div>
@@ -249,6 +253,7 @@ function renderHome() {
 }
 
 function bindHomeEvents() {
+  document.getElementById("btn-anon")?.addEventListener("click", () => window.HQSubmit?.open("game"));
   $app.querySelectorAll(".chip[data-genre]").forEach((b) =>
     b.addEventListener("click", () => { STATE.genre = b.dataset.genre || null; renderHome(); }));
   $app.querySelectorAll(".chip[data-status]").forEach((b) =>
@@ -461,6 +466,10 @@ searchInput.placeholder = t("search_ph");
 window.addEventListener("hashchange", route);
 route();
 bindCopy();
+
+// anonymous contribution button in the top bar
+const btnContrib = document.getElementById("btn-contribute");
+btnContrib?.addEventListener("click", () => window.HQSubmit?.open("game"));
 
 // single source of truth for GitHub links inside static HTML
 const CONTRIB_URL = `${REPO}/issues/new?template=add-game.yml`;

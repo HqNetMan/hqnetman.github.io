@@ -1,0 +1,75 @@
+name: Process submissions (add / edit game, add service)
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  apply:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'add-game') ||
+      contains(github.event.issue.labels.*.name, 'edit-game') ||
+      contains(github.event.issue.labels.*.name, 'add-service')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract issue body
+        run: jq -r '.issue.body' "$GITHUB_EVENT_PATH" > /tmp/issue-body.md
+
+      - name: Detect mode (add / edit / service)
+        id: mode
+        run: |
+          if jq -e '.issue.labels[] | select(.name == "edit-game")' "$GITHUB_EVENT_PATH" > /dev/null; then
+            echo "mode=edit" >> "$GITHUB_OUTPUT"
+          elif jq -e '.issue.labels[] | select(.name == "add-service")' "$GITHUB_EVENT_PATH" > /dev/null; then
+            echo "mode=service" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=add" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Parse submission
+        id: parse
+        run: |
+          python3 pipeline/apply_issue.py "${{ steps.mode.outputs.mode }}" \
+            "${{ github.event.issue.number }}" /tmp/issue-body.md | tee /tmp/result.txt
+          res=$(head -1 /tmp/result.txt)
+          echo "result=$res" >> "$GITHUB_OUTPUT"
+
+      - name: Commit submission (seed data — this IS committed, unlike build outputs)
+        if: startsWith(steps.parse.outputs.result, 'OK')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pipeline/overrides/user-submissions/
+          if [ "${{ steps.mode.outputs.mode }}" = "edit" ]; then
+            git commit -m "chore(data): game edit from issue #${{ github.event.issue.number }}"
+          elif [ "${{ steps.mode.outputs.mode }}" = "service" ]; then
+            git commit -m "chore(data): service submission from issue #${{ github.event.issue.number }}"
+          else
+            git commit -m "chore(data): game submission from issue #${{ github.event.issue.number }}"
+          fi
+          git push
+
+      - name: Comment on issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const res = fs.readFileSync('/tmp/result.txt', 'utf8').trim().split('\n')[0];
+            const [kind, ...rest] = res.split('|');
+            const mode = `${{ steps.mode.outputs.mode }}`;
+            const okMsg = mode === 'edit'
+              ? `Thanks! Your correction was parsed and queued at \`${rest.join('|')}\`.\nIt will be merged into the game's entry by the next build (marked as a community correction for a maintainer to review).`
+              : `Thanks! Your submission was parsed and queued at \`${rest.join('|')}\`.\nIt will be merged into the database by the next build and appear on the site after it passes validation.`;
+            const errMsg = `Could not process the ${mode === 'edit' ? 'correction' : 'submission'}: ${rest.join('|')}\nPlease edit the issue (keep the form headings) so the bot can retry.`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: kind === 'OK' ? okMsg : errMsg
+            });

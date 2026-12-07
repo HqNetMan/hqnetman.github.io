@@ -466,3 +466,22 @@ section.block > .sub { color: var(--faint); font-size: 13px; margin: 0 0 14px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- anonymous contribution CTA ---------- */
+.anon-cta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 18px; max-width: 560px;
+  background: rgba(58, 232, 172, .06);
+  border: 1px dashed rgba(58, 232, 172, .35);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+}
+.anon-cta > span { color: var(--muted); font-size: 13px; flex: 1; line-height: 1.6; }
+.btn-anon {
+  background: none; cursor: pointer; font: inherit;
+  color: var(--mint); font-size: 13px; font-weight: 700;
+  border: 1px solid var(--mint-dim); border-radius: 999px;
+  padding: 7px 16px; white-space: nowrap;
+  transition: background .15s, transform .12s;
+}
+.btn-anon:hover { background: rgba(58, 232, 172, .12); transform: translateY(-1px); }

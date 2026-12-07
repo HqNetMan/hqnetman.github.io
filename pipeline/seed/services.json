@@ -1,0 +1,680 @@
+{
+  "$doc": "Service catalog seed. Each entry documents the domains and (when published) the CIDR ranges of one online service. 'fetch' tells build_services.py where the official ranges live — every fetcher is keyless. fetch.format values: goog | cf-api | aws | azure-tags | m365 | telegram-txt | gh-meta | openai | asn. Community submissions from issues/anonymous form are merged on top of this file.",
+  "services": [
+    {
+      "name": "Google",
+      "slug": "google",
+      "category": "web",
+      "summary": "Search, Gmail, YouTube, Maps, Drive, Meet — every range announced by Google's own network (AS15169).",
+      "domains": [
+        {
+          "host": "google.com",
+          "kind": "service",
+          "note": "Search and core services"
+        },
+        {
+          "host": "youtube.com",
+          "kind": "service",
+          "note": "YouTube"
+        },
+        {
+          "host": "*.googlevideo.com",
+          "kind": "cdn",
+          "note": "YouTube video delivery"
+        },
+        {
+          "host": "ytimg.com",
+          "kind": "cdn",
+          "note": "YouTube images"
+        },
+        {
+          "host": "gstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "googleapis.com",
+          "kind": "service",
+          "note": "APIs"
+        },
+        {
+          "host": "googleusercontent.com",
+          "kind": "cdn",
+          "note": "user content"
+        },
+        {
+          "host": "gmail.com",
+          "kind": "service",
+          "note": "mail"
+        }
+      ],
+      "fetch": {
+        "format": "goog",
+        "url": "https://www.gstatic.com/ipranges/goog.json",
+        "label": "Google-owned network (all routes of AS15169)"
+      }
+    },
+    {
+      "name": "Google Cloud",
+      "slug": "google-cloud",
+      "category": "cloud",
+      "summary": "Customer-usable ranges of Google Cloud Platform — Compute Engine, App Engine, Cloud Run and friends.",
+      "domains": [
+        {
+          "host": "cloud.google.com",
+          "kind": "service",
+          "note": "GCP console"
+        },
+        {
+          "host": "*.appspot.com",
+          "kind": "service",
+          "note": "App Engine apps"
+        },
+        {
+          "host": "*.run.app",
+          "kind": "service",
+          "note": "Cloud Run apps"
+        }
+      ],
+      "fetch": {
+        "format": "goog",
+        "url": "https://www.gstatic.com/ipranges/cloud.json",
+        "label": "Google Cloud customer-usable ranges"
+      }
+    },
+    {
+      "name": "Amazon AWS",
+      "slug": "amazon-aws",
+      "category": "cloud",
+      "summary": "Every announced range of AWS — EC2, S3, CloudFront and all other services, in all regions.",
+      "domains": [
+        {
+          "host": "aws.amazon.com",
+          "kind": "service",
+          "note": "AWS console"
+        },
+        {
+          "host": "amazonaws.com",
+          "kind": "service",
+          "note": "service endpoints"
+        },
+        {
+          "host": "*.amazonaws.com",
+          "kind": "cdn",
+          "note": "per-service endpoints (S3, ELB, RDS…)"
+        }
+      ],
+      "fetch": {
+        "format": "aws",
+        "url": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+        "label": "AWS official ip-ranges"
+      }
+    },
+    {
+      "name": "Microsoft Azure",
+      "slug": "microsoft-azure",
+      "category": "cloud",
+      "summary": "Azure data-center ranges from Microsoft's official Service Tags file (updated weekly).",
+      "domains": [
+        {
+          "host": "azure.com",
+          "kind": "service",
+          "note": "Azure portal"
+        },
+        {
+          "host": "microsoft.com",
+          "kind": "service",
+          "note": "Microsoft core"
+        },
+        {
+          "host": "windows.net",
+          "kind": "service",
+          "note": "Azure storage & services"
+        },
+        {
+          "host": "*.blob.core.windows.net",
+          "kind": "cdn",
+          "note": "Blob storage"
+        },
+        {
+          "host": "azureedge.net",
+          "kind": "cdn",
+          "note": "Azure CDN"
+        }
+      ],
+      "fetch": {
+        "format": "azure-tags",
+        "url": "https://www.microsoft.com/en-us/download/confirmation.aspx?id=56519",
+        "label": "Azure Service Tags (public cloud)",
+        "tags": [
+          "AzureCloud",
+          "AzureFrontDoor",
+          "AzureDNS"
+        ]
+      }
+    },
+    {
+      "name": "Microsoft 365",
+      "slug": "microsoft-365",
+      "category": "cloud",
+      "summary": "Official Microsoft 365 endpoints — Exchange Online, SharePoint, Teams — published weekly by Microsoft.",
+      "domains": [
+        {
+          "host": "outlook.office.com",
+          "kind": "service",
+          "note": "Outlook web"
+        },
+        {
+          "host": "outlook.office365.com",
+          "kind": "service",
+          "note": "Exchange Online"
+        },
+        {
+          "host": "*.protection.outlook.com",
+          "kind": "service",
+          "note": "mail filtering (EOP)"
+        },
+        {
+          "host": "*.sharepoint.com",
+          "kind": "service",
+          "note": "SharePoint / OneDrive"
+        },
+        {
+          "host": "teams.microsoft.com",
+          "kind": "service",
+          "note": "Teams"
+        },
+        {
+          "host": "*.teams.microsoft.com",
+          "kind": "service",
+          "note": "Teams media"
+        }
+      ],
+      "fetch": {
+        "format": "m365",
+        "url": "https://endpoints.office.com/endpoints/worldwide?clientrequestid=b10c5ed1-bad1-445f-a38f-8f3a2c24be62",
+        "label": "Microsoft 365 endpoints web service (worldwide)"
+      }
+    },
+    {
+      "name": "Cloudflare",
+      "slug": "cloudflare",
+      "category": "cloud",
+      "summary": "The anycast network behind Cloudflare's CDN, WARP and Workers.",
+      "domains": [
+        {
+          "host": "cloudflare.com",
+          "kind": "service",
+          "note": "Cloudflare site & dashboard"
+        },
+        {
+          "host": "*.cloudflare.com",
+          "kind": "service",
+          "note": "per-customer endpoints"
+        },
+        {
+          "host": "workers.dev",
+          "kind": "service",
+          "note": "Workers"
+        },
+        {
+          "host": "pages.dev",
+          "kind": "service",
+          "note": "Cloudflare Pages"
+        }
+      ],
+      "fetch": {
+        "format": "cf-api",
+        "url": "https://api.cloudflare.com/client/v4/ips",
+        "label": "Cloudflare official /client/v4/ips"
+      }
+    },
+    {
+      "name": "Telegram",
+      "slug": "telegram",
+      "category": "messaging",
+      "summary": "Official data-center ranges Telegram publishes for its Messenger backends and Bot API.",
+      "domains": [
+        {
+          "host": "telegram.org",
+          "kind": "service",
+          "note": "core services"
+        },
+        {
+          "host": "web.telegram.org",
+          "kind": "service",
+          "note": "Telegram Web"
+        },
+        {
+          "host": "core.telegram.org",
+          "kind": "service",
+          "note": "API docs & Bot API"
+        },
+        {
+          "host": "t.me",
+          "kind": "service",
+          "note": "short links"
+        }
+      ],
+      "fetch": {
+        "format": "telegram-txt",
+        "url": "https://core.telegram.org/resources/cidr.txt",
+        "label": "Telegram official cidr.txt"
+      }
+    },
+    {
+      "name": "GitHub",
+      "slug": "github",
+      "category": "dev",
+      "summary": "Official published ranges for GitHub: git, API, web, Pages, Actions and Packages.",
+      "domains": [
+        {
+          "host": "github.com",
+          "kind": "service",
+          "note": "main site"
+        },
+        {
+          "host": "api.github.com",
+          "kind": "service",
+          "note": "REST API"
+        },
+        {
+          "host": "*.githubusercontent.com",
+          "kind": "cdn",
+          "note": "avatars, raw, gists"
+        },
+        {
+          "host": "github.io",
+          "kind": "service",
+          "note": "GitHub Pages"
+        },
+        {
+          "host": "githubassets.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "codeload.github.com",
+          "kind": "service",
+          "note": "archive downloads"
+        }
+      ],
+      "fetch": {
+        "format": "gh-meta",
+        "url": "https://api.github.com/meta",
+        "label": "GitHub official meta endpoint"
+      }
+    },
+    {
+      "name": "OpenAI / ChatGPT",
+      "slug": "openai-chatgpt",
+      "category": "ai",
+      "summary": "Published egress ranges of ChatGPT app traffic and OpenAI's crawlers (GPTBot, OAI-SearchBot).",
+      "domains": [
+        {
+          "host": "openai.com",
+          "kind": "service",
+          "note": "main site & API docs"
+        },
+        {
+          "host": "chatgpt.com",
+          "kind": "service",
+          "note": "ChatGPT app"
+        },
+        {
+          "host": "api.openai.com",
+          "kind": "service",
+          "note": "OpenAI API"
+        },
+        {
+          "host": "oaistatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "oaiusercontent.com",
+          "kind": "cdn",
+          "note": "user content"
+        }
+      ],
+      "fetch": {
+        "format": "openai",
+        "url": "https://openai.com/chatgpt-user.json",
+        "label": "OpenAI published ranges",
+        "files": [
+          {
+            "url": "https://openai.com/chatgpt-user.json",
+            "label": "ChatGPT app (user-initiated)"
+          },
+          {
+            "url": "https://openai.com/gptbot.json",
+            "label": "GPTBot crawler"
+          },
+          {
+            "url": "https://openai.com/searchbot.json",
+            "label": "OAI-SearchBot crawler"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Meta — Facebook, Instagram, WhatsApp",
+      "slug": "meta",
+      "category": "social",
+      "summary": "Ranges announced by Meta's own network (AS32934) — Facebook, Instagram, WhatsApp, Messenger.",
+      "domains": [
+        {
+          "host": "facebook.com",
+          "kind": "service",
+          "note": "Facebook"
+        },
+        {
+          "host": "*.facebook.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "instagram.com",
+          "kind": "service",
+          "note": "Instagram"
+        },
+        {
+          "host": "whatsapp.com",
+          "kind": "service",
+          "note": "WhatsApp"
+        },
+        {
+          "host": "*.whatsapp.com",
+          "kind": "service",
+          "note": "WhatsApp services"
+        },
+        {
+          "host": "wa.me",
+          "kind": "service",
+          "note": "WhatsApp short links"
+        },
+        {
+          "host": "*.fbcdn.net",
+          "kind": "cdn",
+          "note": "Facebook media CDN"
+        },
+        {
+          "host": "*.cdninstagram.com",
+          "kind": "cdn",
+          "note": "Instagram media CDN"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32934",
+        "label": "RIPEstat announced prefixes of AS32934",
+        "asn": "AS32934",
+        "org": "Meta Platforms, Inc."
+      }
+    },
+    {
+      "name": "X / Twitter",
+      "slug": "x-twitter",
+      "category": "social",
+      "summary": "Ranges announced by X Corp's network (AS13414).",
+      "domains": [
+        {
+          "host": "x.com",
+          "kind": "service",
+          "note": "X (Twitter)"
+        },
+        {
+          "host": "twitter.com",
+          "kind": "service",
+          "note": "legacy domain"
+        },
+        {
+          "host": "api.x.com",
+          "kind": "service",
+          "note": "X API"
+        },
+        {
+          "host": "*.twimg.com",
+          "kind": "cdn",
+          "note": "media CDN"
+        },
+        {
+          "host": "t.co",
+          "kind": "service",
+          "note": "short links"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS13414",
+        "label": "RIPEstat announced prefixes of AS13414",
+        "asn": "AS13414",
+        "org": "X Corp."
+      }
+    },
+    {
+      "name": "Netflix",
+      "slug": "netflix",
+      "category": "streaming",
+      "summary": "Netflix Open Connect (AS2906) — the dedicated CDN backbone that streams all Netflix content.",
+      "domains": [
+        {
+          "host": "netflix.com",
+          "kind": "service",
+          "note": "site & API"
+        },
+        {
+          "host": "*.netflix.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "*.nflxvideo.net",
+          "kind": "cdn",
+          "note": "Open Connect video streaming"
+        },
+        {
+          "host": "nflximg.net",
+          "kind": "cdn",
+          "note": "images"
+        },
+        {
+          "host": "*.nflxso.net",
+          "kind": "service",
+          "note": "sign-up & billing"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS2906",
+        "label": "RIPEstat announced prefixes of AS2906",
+        "asn": "AS2906",
+        "org": "Netflix, Inc."
+      }
+    },
+    {
+      "name": "Twitch",
+      "slug": "twitch",
+      "category": "streaming",
+      "summary": "Web, API and CDN domains. Twitch video delivery rides Amazon's network — see the amazon-aws entry.",
+      "domains": [
+        {
+          "host": "twitch.tv",
+          "kind": "service",
+          "note": "main site"
+        },
+        {
+          "host": "*.twitch.tv",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "twitchcdn.net",
+          "kind": "cdn",
+          "note": "media CDN"
+        },
+        {
+          "host": "jtvnw.net",
+          "kind": "cdn",
+          "note": "legacy media CDN"
+        }
+      ],
+      "fetch": null,
+      "status": "domains-only",
+      "fetch_note": "Twitch does not publish its own IP ranges. Video delivery runs on Amazon's infrastructure — the amazon-aws entry covers those ranges; the REST API and web sit behind standard clouds/CDNs."
+    },
+    {
+      "name": "Steam / Valve",
+      "slug": "steam-valve",
+      "category": "gaming",
+      "summary": "Valve's network (AS32590) and the Steam Datagram Relay. Per-game relay details live in GameNetDB.",
+      "domains": [
+        {
+          "host": "steampowered.com",
+          "kind": "service",
+          "note": "store, API, community"
+        },
+        {
+          "host": "steamcommunity.com",
+          "kind": "service",
+          "note": "community"
+        },
+        {
+          "host": "*.steamcontent.com",
+          "kind": "cdn",
+          "note": "content / download CDN"
+        },
+        {
+          "host": "steamstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32590",
+        "label": "RIPEstat announced prefixes of AS32590",
+        "asn": "AS32590",
+        "org": "Valve Corporation",
+        "note": "For per-game relay POPs and ports see the GameNetDB section."
+      }
+    },
+    {
+      "name": "Discord",
+      "slug": "discord",
+      "category": "gaming",
+      "summary": "REST, gateway, CDN and voice domains. Discord publishes no official IP ranges — REST sits behind Cloudflare.",
+      "status": "domains-only",
+      "domains": [
+        {
+          "host": "discord.com",
+          "kind": "service",
+          "note": "main site & REST API"
+        },
+        {
+          "host": "gateway.discord.gg",
+          "kind": "service",
+          "note": "websocket gateway"
+        },
+        {
+          "host": "discord.gg",
+          "kind": "service",
+          "note": "invites"
+        },
+        {
+          "host": "discordapp.com",
+          "kind": "service",
+          "note": "legacy services"
+        },
+        {
+          "host": "cdn.discordapp.com",
+          "kind": "cdn",
+          "note": "attachments CDN"
+        },
+        {
+          "host": "*.discordapp.net",
+          "kind": "cdn",
+          "note": "voice media"
+        }
+      ],
+      "fetch": null,
+      "fetch_note": "No official public ranges exist. Community-documented server lists exist but change without notice."
+    },
+    {
+      "name": "Spotify",
+      "slug": "spotify",
+      "category": "streaming",
+      "summary": "Web, API and audio-CDN domains; Spotify publishes no IP ranges.",
+      "status": "domains-only",
+      "domains": [
+        {
+          "host": "spotify.com",
+          "kind": "service",
+          "note": "site & API"
+        },
+        {
+          "host": "*.spotify.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "scdn.co",
+          "kind": "cdn",
+          "note": "audio CDN"
+        },
+        {
+          "host": "*.scdn.co",
+          "kind": "cdn",
+          "note": "audio CDN hosts"
+        },
+        {
+          "host": "spotifycdn.com",
+          "kind": "cdn",
+          "note": "images"
+        }
+      ],
+      "fetch": null,
+      "fetch_note": "No official public ranges exist; audio delivery runs on Spotify's own and rented networks."
+    },
+    {
+      "name": "Wikimedia",
+      "slug": "wikimedia",
+      "category": "web",
+      "summary": "Wikipedia and sibling projects, served from Wikimedia's own network (AS14907).",
+      "domains": [
+        {
+          "host": "wikipedia.org",
+          "kind": "service",
+          "note": "Wikipedia"
+        },
+        {
+          "host": "*.wikipedia.org",
+          "kind": "service",
+          "note": "language editions"
+        },
+        {
+          "host": "wikimedia.org",
+          "kind": "service",
+          "note": "foundation services"
+        },
+        {
+          "host": "wiktionary.org",
+          "kind": "service",
+          "note": "Wiktionary"
+        },
+        {
+          "host": "wikidata.org",
+          "kind": "service",
+          "note": "Wikidata"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS14907",
+        "label": "RIPEstat announced prefixes of AS14907",
+        "asn": "AS14907",
+        "org": "Wikimedia Foundation Inc."
+      }
+    }
+  ]
+}

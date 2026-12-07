@@ -16,6 +16,11 @@ const I18N = (() => {
       brand_sub: "an HqNetMan project",
       nav_about: "About",
       nav_add: "Add a game",
+      nav_services: "Services",
+      nav_blocks: "Country blocks",
+      btn_contribute: "Contribute",
+      anon_cta: "Contribute anonymously — no account needed. Add game data in about a minute.",
+      anon_cta_link: "Open the anonymous form",
       search_ph: "Search by game, alias or AppID…",
 
       hero_kicker: "HqNetMan · game-network database",
@@ -40,7 +45,7 @@ const I18N = (() => {
       feat6_d: "Missing a game or a range? Add a new game or edit an existing one in about a minute — submissions are validated automatically and merged into the next update.",
 
       mission_t: "Part of the HqNetMan toolkit",
-      mission_d: "HqNetMan exists for one goal: helping you understand and improve your network quality. GameNetDB is its game module — a services database and more tools are on the way.",
+      mission_d: "HqNetMan exists for one goal: helping you understand and improve your network quality. GameNetDB is its game module — the Services section documents everyday services and CountryBlocks lists per-country IP ranges.",
       mission_link: "HqNetMan home",
 
       filter_all: "All",
@@ -120,6 +125,11 @@ const I18N = (() => {
       brand_sub: "پروژه‌ای از HqNetMan",
       nav_about: "درباره",
       nav_add: "افزودن بازی",
+      nav_services: "سرویس‌ها",
+      nav_blocks: "بازه‌های کشوری",
+      btn_contribute: "مشارکت",
+      anon_cta: "مشارکت ناشناس — بدون نیاز به حساب. ثبت دادهٔ بازی در حدود یک دقیقه انجام می‌شود.",
+      anon_cta_link: "بازکردن فرم ناشناس",
       search_ph: "جست‌وجوی بازی، نام مستعار یا AppID…",
 
       hero_kicker: "HqNetMan · دیتابیس شبکهٔ بازی‌ها",
@@ -144,7 +154,7 @@ const I18N = (() => {
       feat6_d: "بازی یا بازه‌ای جا افتاده؟ در حدود یک دقیقه بازی جدیدی اضافه کنید یا اطلاعات یک بازی موجود را ویرایش کنید — هر ثبت به‌طور خودکار بررسی و در به‌روزرسانی بعدی ادغام می‌شود.",
 
       mission_t: "بخشی از مجموعهٔ ابزارهای HqNetMan",
-      mission_d: "HqNetMan برای یک هدف ساخته شده: کمک به شناخت و بهبود کیفیت شبکهٔ شما. GameNetDB ماژول بازیِ آن است؛ دیتابیس سرویس‌ها و ابزارهای بیشتر هم در راه‌اند.",
+      mission_d: "HqNetMan برای یک هدف ساخته شده: کمک به شناخت و بهبود کیفیت شبکهٔ شما. GameNetDB ماژول بازیِ آن است؛ بخش سرویس‌ها، سرویس‌های روزمره را مستند می‌کند و CountryBlocks بازه‌های IP هر کشور را می‌دهد.",
       mission_link: "خانهٔ HqNetMan",
 
       filter_all: "همه",
@@ -224,6 +234,11 @@ const I18N = (() => {
       brand_sub: "مشروع من HqNetMan",
       nav_about: "حول الموقع",
       nav_add: "أضف لعبة",
+      nav_services: "الخدمات",
+      nav_blocks: "نطاقات الدول",
+      btn_contribute: "ساهم",
+      anon_cta: "ساهم مجهولاً — دون الحاجة إلى حساب. إضافة بيانات لعبة تستغرق نحو دقيقة.",
+      anon_cta_link: "افتح النموذج المجهول",
       search_ph: "ابحث باسم اللعبة أو الاسم البديل أو AppID…",
 
       hero_kicker: "HqNetMan · قاعدة بيانات شبكات الألعاب",
@@ -248,7 +263,7 @@ const I18N = (() => {
       feat6_d: "لعبة أو نطاق ناقص؟ أضف لعبة جديدة أو عدّل معلومات لعبة موجودة في نحو دقيقة واحدة — تُفحص كل مساهمة تلقائياً وتُدمج في التحديث التالي.",
 
       mission_t: "جزء من مجموعة أدوات HqNetMan",
-      mission_d: "وُجد HqNetMan لهدف واحد: مساعدتك على فهم جودة شبكتك وتحسينها. GameNetDB هو وحدة الألعاب فيه، وقاعدة بيانات الخدمات ومزيد من الأدوات في الطريق.",
+      mission_d: "وُجد HqNetMan لهدف واحد: مساعدتك على فهم جودة شبكتك وتحسينها. GameNetDB هو وحدة الألعاب فيه؛ قسم الخدمات يوثّق الخدمات اليومية، وCountryBlocks يوفّر نطاقات IP كل دولة.",
       mission_link: "الصفحة الرئيسية لـ HqNetMan",
 
       filter_all: "الكل",

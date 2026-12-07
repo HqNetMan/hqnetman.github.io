@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-Process community issue forms ("Add a game" / "Edit game information") into
-seed-format submissions.
+Process community issue forms ("Add a game" / "Edit game information" /
+"Add a service") into seed-format submissions.
 
 Usage:
-  apply_issue.py add  <issue-number> <body-file>   (old 2-arg form = add)
-  apply_issue.py edit <issue-number> <body-file>
+  apply_issue.py add     <issue-number> <body-file>   (old 2-arg form = add)
+  apply_issue.py edit    <issue-number> <body-file>
+  apply_issue.py service <issue-number> <body-file>
 
 Input : issue number + file containing the issue body (forms render as "### Label\nvalue")
 Output: pipeline/overrides/user-submissions/issue-{num}.json
-        - add : {"games": [ <seed-format entry> ]}   -> merged as a NEW game
-        - edit: {"edits": [ {match, set, append, meta} ]} -> merged INTO the existing game
-                by build_db.py (set = deep-merge, append = list extension)
+        - add     : {"games": [ <seed-format entry> ]}     -> merged as a NEW game
+        - edit    : {"edits": [ {match, set, append, meta} ]} -> merged INTO the existing game
+                    by build_db.py (set = deep-merge, append = list extension)
+        - service : {"services": [ {...} ]} -> merged by build_services.py
 Prints "OK|..." or "COMMENT|..." for the Action workflow to react on.
 """
 import ipaddress
@@ -245,6 +247,58 @@ def do_edit(num: int, form: dict) -> int:
     return 0
 
 
+def do_service(num: int, form: dict) -> int:
+    name = form.get("service name")
+    if not name:
+        print("COMMENT|No service name found in the issue body.")
+        return 1
+    name = name.splitlines()[0].strip()
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "service"
+    category = (form.get("category") or "web").strip().lower().splitlines()[0]
+    if category not in ("web", "cloud", "messaging", "social", "ai", "streaming", "gaming", "dev"):
+        category = "web"
+
+    sv = {
+        "name": name,
+        "slug": slug,
+        "category": category,
+        "summary": f"Community-submitted service (issue #{num}).",
+        "domains": [],
+        "networks": [],
+        "sources": [],
+        "submitted_via": f"issue-{num}",
+    }
+    try:
+        for h in parse_hosts(form.get("service domains")):
+            sv["domains"].append({"host": h, "kind": "community"})
+        groups = {}
+        for c in parse_cidrs(form.get("cidr ranges")):
+            groups.setdefault(c["org"] or "community submission", []).append(c["cidr"])
+        for org, cidrs in groups.items():
+            sv["networks"].append({
+                "label": org,
+                "org": org,
+                "asn": None,
+                "kind": "community",
+                "cidrs_v4": [c for c in cidrs if ":" not in c],
+                "cidrs_v6": [c for c in cidrs if ":" in c],
+            })
+    except ValueError as e:
+        print(f"COMMENT|Invalid value found: {e}")
+        return 1
+    src = form.get("sources", "")
+    if src:
+        sv["sources"].append({"type": "issue-reference", "url": f"issue #{num}: {src.splitlines()[0]}"})
+    sv["fetch_note"] = f"Community-submitted via issue #{num}. Review by maintainers recommended (CIDR ownership not verified)."
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    dest = OUT / f"issue-{num}.json"
+    dest.write_text(json.dumps({"$doc": f"auto-generated from issue #{num}; merged by build_services.py", "services": [sv]},
+                               ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"OK|wrote {dest.relative_to(ROOT)}")
+    return 0
+
+
 def main() -> int:
     argv = sys.argv[1:]
     # backward compatible: apply_issue.py <num> <body> == add
@@ -252,16 +306,20 @@ def main() -> int:
         mode, num, body_path = "add", int(argv[0]), argv[1]
     elif len(argv) == 3 and argv[1].isdigit():
         mode, num, body_path = argv[0].lower(), int(argv[1]), argv[2]
-        if mode not in ("add", "edit"):
-            print(f"usage: apply_issue.py [add|edit] <issue-number> <body-file> (unknown mode {mode!r})")
+        if mode not in ("add", "edit", "service"):
+            print(f"usage: apply_issue.py [add|edit|service] <issue-number> <body-file> (unknown mode {mode!r})")
             return 2
     else:
-        print("usage: apply_issue.py [add|edit] <issue-number> <body-file>")
+        print("usage: apply_issue.py [add|edit|service] <issue-number> <body-file>")
         return 2
 
     body = pathlib.Path(body_path).read_text(encoding="utf-8")
     form = parse_form(body)
-    return do_add(num, form) if mode == "add" else do_edit(num, form)
+    if mode == "add":
+        return do_add(num, form)
+    if mode == "edit":
+        return do_edit(num, form)
+    return do_service(num, form)
 
 
 if __name__ == "__main__":
