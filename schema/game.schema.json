@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/HqNetMan/gamenet-db/schema/game.schema.json",
+  "title": "GameNetDB game record",
+  "description": "Static JSON contract for a game with its server/network data. rawg_id is the MAIN id (when available), steam_appid is the secondary id.",
+  "type": "object",
+  "required": ["slug", "name", "servers"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "rawg_id": { "type": ["integer", "null"], "description": "MAIN id from RAWG (null until RAWG_API_KEY is configured)" },
+    "rawg_slug": { "type": ["string", "null"] },
+    "steam_appid": { "type": ["integer", "null"], "description": "SECONDARY id, also the key for Valve SDR configs" },
+    "name": { "type": "string" },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "genres": { "type": "array", "items": { "type": "string" } },
+    "platforms": { "type": "array", "items": { "type": "string" } },
+    "release_year": { "type": ["integer", "null"] },
+    "icon": { "type": ["string", "null"], "description": "site-relative path or https URL" },
+    "cover": { "type": ["string", "null"] },
+    "description": { "type": ["string", "null"] },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "cidr_count": { "type": "integer" },
+        "pop_count": { "type": "integer" },
+        "domain_count": { "type": "integer" },
+        "status": { "type": "string", "enum": ["public", "partial", "private", "community", "unknown"] }
+      }
+    },
+    "servers": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["public", "partial", "private", "community", "unknown"] },
+        "updated": { "type": ["string", "null"], "format": "date-time" },
+        "pops": {
+          "type": "array",
+          "description": "Points of presence / game server regions",
+          "items": {
+            "type": "object",
+            "required": ["code", "name"],
+            "properties": {
+              "code": { "type": "string" },
+              "name": { "type": "string" },
+              "geo": { "type": ["array", "null"], "items": { "type": "number" }, "description": "[lat, lon]" },
+              "ip": { "type": ["string", "null"], "description": "known game server IP (e.g. Riot regions)" },
+              "relays": { "type": "array", "items": { "type": "string" }, "description": "relay IPv4 addresses (Steam SDR)" }
+            }
+          }
+        },
+        "ports": {
+          "type": "array",
+          "description": "merged inclusive port ranges [[27015, 27140], ...]",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "networks": {
+          "type": "array",
+          "description": "Network ownership blocks. kind: relay | game | cloud-host | partner",
+          "items": {
+            "type": "object",
+            "required": ["asn", "org", "kind"],
+            "properties": {
+              "asn": { "type": "string", "pattern": "^AS[0-9]+$" },
+              "org": { "type": "string" },
+              "kind": { "type": "string", "enum": ["relay", "game", "cloud-host", "partner"] },
+              "region": { "type": "string", "description": "AWS-style region code when kind=cloud-host" },
+              "region_label": { "type": "string" },
+              "cidrs_v4": { "type": "array", "items": { "type": "string", "pattern": "^[0-9.]+/[0-9]{1,2}$" } },
+              "cidrs_v6": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-fA-F:]+/[0-9]{1,3}$" } }
+            }
+          }
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["host", "kind"],
+            "properties": {
+              "host": { "type": "string", "description": "domain or wildcard (*.steamcontent.com)" },
+              "kind": { "type": "string", "enum": ["service", "cdn", "community", "matchmaking"] },
+              "port": { "type": "integer" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "notes": { "type": ["string", "null"] },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "url"],
+            "properties": {
+              "type": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

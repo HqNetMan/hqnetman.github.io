@@ -1,0 +1,18 @@
+{
+  "$doc": "Operator overrides - merged LAST into game records (after all sources). 'match' finds the game by slug, steam_appid or rawg_id; every other key is merged (deep-merge for 'servers'). Use cover_url / icon_url to fetch images from a URL. This file exists precisely for games that Steam/RAWG do not cover.",
+  "$example": [
+    {
+      "match": { "slug": "fortnite" },
+      "servers": {
+        "domains": [{ "host": "epicgames.com", "kind": "service", "note": "official service domain" }]
+      }
+    },
+    {
+      "match": { "steam_appid": 123456 },
+      "name": "My Indie Game",
+      "cover_url": "https://example.com/cover.jpg",
+      "icon_url": "https://example.com/icon.jpg"
+    }
+  ],
+  "games": []
+}

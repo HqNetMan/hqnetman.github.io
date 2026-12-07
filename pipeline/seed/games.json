@@ -1,0 +1,107 @@
+{
+  "$comment": "Curated seed list. server_source values: valve-sdr | riot | blizzard | aws | private | community. Edit freely; build_db.py merges everything. RAWG ids are resolved automatically when RAWG_API_KEY is set.",
+  "games": [
+    {
+      "name": "Counter-Strike 2",
+      "aliases": ["CS2", "CS:GO", "Counter Strike"],
+      "steam_appid": 730,
+      "genres": ["FPS", "Action", "Competitive"],
+      "server_source": "valve-sdr"
+    },
+    {
+      "name": "Dota 2",
+      "aliases": ["DOTA", "Defense of the Ancients"],
+      "steam_appid": 570,
+      "genres": ["MOBA", "Strategy", "Competitive"],
+      "server_source": "valve-sdr"
+    },
+    {
+      "name": "Team Fortress 2",
+      "aliases": ["TF2"],
+      "steam_appid": 440,
+      "genres": ["FPS", "Action"],
+      "server_source": "valve-sdr"
+    },
+    {
+      "name": "Deadlock",
+      "aliases": ["Neon Prime"],
+      "steam_appid": 1422450,
+      "genres": ["MOBA", "Shooter"],
+      "server_source": "valve-sdr"
+    },
+    {
+      "name": "League of Legends",
+      "aliases": ["LoL", "League"],
+      "genres": ["MOBA", "Competitive"],
+      "server_source": "riot",
+      "server_note": "Game server IPs per region are published by the community wiki (wiki.leagueoflegends.com/en-us/Servers). CIDRs are Riot's announced AS6507 prefixes via RIPEstat."
+    },
+    {
+      "name": "VALORANT",
+      "aliases": ["Valorant"],
+      "genres": ["FPS", "Tactical", "Competitive"],
+      "server_source": "riot",
+      "server_note": "VALORANT runs on Riot's own backbone (AS6507, shared with League of Legends). Region list from Riot's official Server Select support page. Individual relay IPs are not published."
+    },
+    {
+      "name": "Overwatch 2",
+      "aliases": ["OW2", "Overwatch"],
+      "steam_appid": 2357570,
+      "genres": ["FPS", "Hero Shooter"],
+      "server_source": "blizzard",
+      "server_note": "Blizzard game traffic uses AS57976 (Blizzard Entertainment). Service domains from the public BNETDocs server list."
+    },
+    {
+      "name": "World of Warcraft",
+      "aliases": ["WoW", "WoW Classic"],
+      "genres": ["MMORPG"],
+      "server_source": "blizzard"
+    },
+    {
+      "name": "PUBG: BATTLEGROUNDS",
+      "aliases": ["PUBG", "PlayerUnknown's Battlegrounds"],
+      "steam_appid": 578080,
+      "genres": ["Battle Royale", "Shooter"],
+      "server_source": "aws",
+      "server_note": "PUBG live servers run on AWS EC2. Community-verified region list (github.com/kirankotari gist); CIDRs are official AWS ip-ranges per region."
+    },
+    {
+      "name": "Apex Legends",
+      "aliases": ["Apex"],
+      "steam_appid": 1172470,
+      "genres": ["Battle Royale", "FPS"],
+      "server_source": "private",
+      "server_note": "Respawn/EA does not publish game server IPs or CIDRs. Use in-game network panel (data center select) for latency."
+    },
+    {
+      "name": "Fortnite",
+      "aliases": ["Fortnite Battle Royale"],
+      "genres": ["Battle Royale", "Shooter"],
+      "server_source": "private",
+      "server_note": "Epic Games states exact server IPs are private (fortnite.com competitive server guide). Region list is public, addresses are not."
+    },
+    {
+      "name": "Minecraft",
+      "aliases": ["Minecraft Java", "MC"],
+      "genres": ["Sandbox", "Survival"],
+      "server_source": "community",
+      "server_note": "No central game servers: Mojang runs session/auth services (domains below); gameplay servers are community-hosted with public domains."
+    },
+    {
+      "name": "Rust",
+      "aliases": ["Rust Game"],
+      "steam_appid": 252490,
+      "genres": ["Survival", "Open World"],
+      "server_source": "community",
+      "server_note": "Community-hosted dedicated servers (browse via BattleMetrics/GameTracker). Facepunch runs official services only."
+    },
+    {
+      "name": "EA SPORTS FC 25",
+      "aliases": ["FC25", "FIFA 25"],
+      "steam_appid": 2669320,
+      "genres": ["Sports", "Simulation"],
+      "server_source": "private",
+      "server_note": "EA does not publish FUT/match server CIDRs; connection uses EA service domains."
+    }
+  ]
+}
