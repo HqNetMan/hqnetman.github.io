@@ -907,6 +907,7 @@ def _skeleton(s: dict, slug: str, now: str) -> dict:
         "aliases": s.get("aliases", []),
         "genres": s.get("genres", []),
         "platforms": s.get("platforms", ["PC"]),
+        "package_name": s.get("package_name", {}),
         "release_year": None,
         "icon": None,
         "cover": None,
@@ -1093,6 +1094,7 @@ def main():
     index = {"generated_at": now, "games": [{
         "slug": g["slug"], "rawg_id": g["rawg_id"], "steam_appid": g["steam_appid"],
         "name": g["name"], "aliases": g["aliases"], "genres": g["genres"],
+        "package_name": g.get("package_name") or {},
         "icon": g["icon"], "cover": g["cover"], "release_year": g["release_year"],
         **g["counts"],
     } for g in games]}

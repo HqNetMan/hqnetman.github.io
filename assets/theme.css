@@ -635,7 +635,7 @@ body.drawer-open { overflow: hidden; }
   color: transparent;
 }
 .hero p.lead {
-  margin: 16px auto 0;
+  margin: 16px 0 0;
   max-width: 62ch;
   color: var(--muted);
   font-size: clamp(14px, 1.6vw, 16.5px);
@@ -1074,6 +1074,24 @@ body.drawer-open { overflow: hidden; }
   border-radius: 999px;
   padding: 3px 10px;
 }
+
+/* country chip (ServiceNetDB — origin / who the service belongs to) */
+.country-chip {
+  font-size: 10.5px; font-weight: 700;
+  color: var(--cyan);
+  background: rgba(56, 189, 248, .08);
+  border: 1px solid rgba(56, 189, 248, .3);
+  border-radius: 999px;
+  padding: 3px 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.country-chip::before {
+  content: "\f3c5"; /* fa-location-dot */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 9px;
+  opacity: .8;
+}
 .enc-badge {
   font-size: 10px; font-weight: 800;
   font-family: var(--font-mono);
@@ -1169,6 +1187,7 @@ body.drawer-open { overflow: hidden; }
 .crumb a:hover { color: var(--mint); }
 .crumb .fa-solid { font-size: 10px; opacity: .6; }
 .crumb > b:last-child, .crumb > span:last-child { color: var(--text); font-weight: 700; }
+[dir="rtl"] .crumb .fa-angle-right { transform: scaleX(-1); }
 
 .detail-hero {
   position: relative;

@@ -10,11 +10,12 @@
 
    SUBMIT_MODE  what to paste into SUBMIT_TO
    -----------  ------------------------------------------------
-   "url"        your Google Apps Script web-app URL (RECOMMENDED —
-                see apps-script/README.md), e.g.
+   "url"        your Google Apps Script Requests-API URL (RECOMMENDED —
+                see apps-script/API.md), e.g.
                 "https://script.google.com/macros/s/AKfycb.../exec"
-                The backend validates, rate-limits and stores every
-                submission in a Google Sheet — no signup for visitors.
+                The API validates, rate-limits and stores every request in a
+                Google Sheet; you review/accept/reject it via token-protected
+                endpoints. No signup for visitors, no e-mail notifications.
    "formsubmit" your e-mail address, e.g. "you@gmail.com"
                 (formsubmit.co — NO signup at all: the first
                 submission just emails you an activation link)
@@ -35,7 +36,7 @@ window.HQ_CONFIG = {
 
   /* Anonymous submissions — paste your ONE value here: */
   SUBMIT_MODE: "url",          // "url" (Apps Script) | "formsubmit" | "telegram" | ""
-  SUBMIT_TO: "",               // ← paste your Apps Script /exec URL here
+  SUBMIT_TO: "https://script.google.com/macros/s/AKfycbwzQt1tPc-dANgGlHotpi1Zgxu7-SJdrEcYEH97AK6yUkoAQtcA40UpRFeLQWNAJ9fkiA/exec",               // ← paste your Apps Script /exec URL here
                                //   (deploy once via apps-script/README.md).
                                //   While empty, submissions are kept in the
                                //   visitor's browser (offline fallback).

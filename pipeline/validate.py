@@ -95,6 +95,13 @@ def main() -> int:
             v = g.get(key)
             if v and v.startswith("assets/"):
                 check((ROOT / "gamenetdb" / v).exists(), f"{tag} image exists {v}")
+        # package_name (android/windows/web ids) — optional object of short strings
+        pkg = g.get("package_name") or {}
+        check(isinstance(pkg, dict), f"{tag} package_name is an object")
+        if isinstance(pkg, dict):
+            for pk, pv in pkg.items():
+                check(isinstance(pk, str) and isinstance(pv, str) and 0 < len(pv) <= 160,
+                      f"{tag} package_name[{pk}] is a short string")
         # counts block
         cnt = g.get("counts") or {}
         check(cnt.get("cidr_count") == len(cidrs), f"{tag} counts.cidr_count correct")
@@ -138,6 +145,7 @@ def main() -> int:
         tot_c = tot_d = 0
         for s in svcs:
             tag = f"[svc {s.get('slug')}]"
+            check(bool(s.get("country")), f"{tag} has country")
             det = SDATA / "services" / f"{s['slug']}.json"
             check(det.exists(), f"{tag} detail file exists")
             check((SDATA / "services" / f"{s['slug']}.txt").exists(), f"{tag} txt file exists")

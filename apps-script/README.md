@@ -1,35 +1,31 @@
-# باک اندپوینت Google Apps Script — دریافت فرم‌های ناشناس سایت
+# HqNetMan Requests API — Google Apps Script backend
 
-این پوشه یک **بک‌اند ساده و امن** برای فرم مشارکت ناشناس سایت HqNetMan است
-(`assets/js/hq-submit.js`). بازدیدکننده فقط فرم را پر می‌کند؛ ارسال به Google Sheet
-شما می‌رسد — بدون حساب، بدون توکن در کد فرانت‌اند، بدون افشای ایمیل.
+این پوشه **بک‌اند فرم‌های ناشناس سایت HqNetMan** است
+(`assets/js/hq-submit.js`). بازدیدکننده فقط فرم را پر می‌کند؛ ثبت‌ها در یک
+Google Sheet ذخیره می‌شوند و خودتان از طریق همان API لیست می‌گیرید، بررسی می‌کنید
+و **تأیید یا رد** می‌کنید.
 
-A simple, secure Google Apps Script backend that receives the site's anonymous
-contribution forms and stores them in a Google Sheet.
+A simple, secure Google Apps Script **API** that receives the site's anonymous
+contribution forms, stores them in a Google Sheet, and lets you review and
+accept/reject them.
+
+> **مستندات کامل API: [`API.md`](API.md)** — Full API documentation lives in
+> [`API.md`](API.md).
 
 ---
 
-## چرا Apps Script؟
+## راه‌اندازی (۲ دقیقه)
 
-| نیاز | راه‌حل این پوشه |
-|---|---|
-| فرم ناشناس، بدون ثبت‌نام برای بازدیدکننده | Web App با دسترسی «Anyone» — فقط یک POST |
-| امنیت در برابر ربات‌ها و اسپم | honeypot + اعتبارسنجی سختگیرانه + rate limit |
-| ذخیرهٔ تمام ثبت‌ها | یک Google Sheet مرتب با ستون وضعیت |
-| بدون کلید و توکن در کد فرانت | تنها URL اسکریپت در `config.js` می‌آید |
-
-## راه‌اندازی (۵ دقیقه)
-
-1. به [script.google.com](https://script.google.com) بروید → **New project** → کل
-   محتوای [`Code.gs`](Code.gs) را جای‌گذاری و ذخیره کنید.
-2. تابع `setup` را **یک بار** از ادیتور اجرا کنید (مجوز می‌خواهد). این کار:
-   - یک Google Sheet به نام «HqNetMan submissions» می‌سازد؛
-   - شناسه‌اش را در Script Properties ذخیره می‌کند؛
-   - آدرس Sheet را در Log چاپ می‌کند.
-3. **Deploy → New deployment → Web app** با این تنظیمات:
+1. به [script.google.com](https://script.google.com) بروید → **New project** →
+   کل محتوای [`Code.gs`](Code.gs) را جای‌گذاری و ذخیره کنید.
+2. توکن مدیریت را یک‌بار تنظیم کنید (متغیری که خودتان تعیین می‌کنید):
+   - *Project Settings (⚙) → Script Properties →* پراپرتی `API_TOKEN` با یک
+     مقدار تصادفی بلند، **یا**
+   - اجرای یک‌بارهٔ `setApiToken("یک-راز-بلند")` از ادیتور.
+3. **Deploy → New deployment → Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
-4. URL پایان `/exec` را کپی کنید و در
+4. URL پایانی `/exec` را در
    [`assets/js/config.js`](../assets/js/config.js) بگذارید:
 
    ```js
@@ -37,70 +33,58 @@ contribution forms and stores them in a Google Sheet.
    SUBMIT_TO:   "https://script.google.com/macros/s/AKfycb.../exec",
    ```
 
-5. تمام! از این به بعد هر فرم بازی/سرویس/DNS/اصلاح که بازدیدکننده‌ها می‌فرستند،
-   به‌صورت یک ردیف جدید در Sheet ذخیره می‌شود (ستون Status = `NEW`).
-   بعد از بررسی، آن را `MERGED` یا `SPAM` کنید.
+هیچ کار «راه‌اندازی» دیگری لازم نیست: Google Sheet روی اولین ثبت به‌صورت خودکار
+ساخته می‌شود (`SHEET_ID` خودکار در Script Properties ذخیره می‌شود).
+هیچ ایمیلی فرستاده نمی‌شود.
 
-### اختیاری: ایمیل اطلاع‌رسانی
+## Endpoint ها
 
-در ادیتور اسکریپت، این را یک بار اجرا کنید:
+| عمومی (بدون توکن) | توضیح |
+|---|---|
+| `GET ?action=ping` | بررسی سلامت سرویس |
+| `POST` با `payload=<json>` | ثبت درخواست (همان چیزی که فرم سایت می‌فرستد) |
+| `GET ?action=verify&id=…` | وضعیت یک ثبت (فقط id/kind/status — بدون محتوا) |
 
-```js
-setNotifyEmail("you@example.com");
-```
-
-از آن پس برای هر ثبت، یک ایمیل کوتاه می‌گیرید (به سهمیهٔ روزانهٔ MailApp احترام
-می‌گذارد؛ ردیف‌ها حتی اگر ایمیل ناموفق باشد ذخیره می‌شوند).
-
-### تست سریع
-
-```bash
-curl -X POST -d 'payload={"kind":"dns","name":"Test DNS","ips":["1.2.3.4"]}' \
-  "https://script.google.com/macros/s/XXXX/exec"
-# {"ok":true,"id":"s..."}
-```
-
----
+| مدیریتی (با `token`) | توضیح |
+|---|---|
+| `GET ?action=list&token=…` | آخرین ثبت‌ها؛ با `limit`، `status`، `kind` فیلتر می‌شود |
+| `GET ?action=get&id=…&token=…` | یک ثبت با محتوای کامل |
+| `GET ?action=approve&id=…&token=…` | تأیید ثبت |
+| `GET ?action=reject&id=…&token=…` | رد ثبت |
+| `GET ?action=stats&token=…` | شمارنده‌ها بر اساس وضعیت و نوع |
 
 ## لایه‌های امنیتی
 
 | لایه | توضیح |
 |---|---|
-| **Honeypot** | فیلد مخفی `_hp` که فقط ربات‌ها پر می‌کنند → بی‌سروصدا دور ریخته می‌شود |
-| **Whitelist فیلدها** | فقط فیلدهای تعریف‌شده برای هر `kind` خوانده می‌شوند؛ بقیه نادیده گرفته می‌شوند |
+| **Honeypot** | فیلد مخفی `_hp` که فقط ربات‌ها پر می‌کنند → دور ریخته می‌شود |
+| **Whitelist فیلدها** | فقط فیلدهای تعریف‌شده برای هر `kind` خوانده می‌شود |
 | **اعتبارسنجی نوع** | regex سختگیرانه برای دامنه، CIDR، IP، URL، ایمیل، کد کشور |
-| **سقف حجم** | کل payload ≤ ۱۲KB، هر آرایه ≤ ۲۴ آیتم، هر رشته سقف دارد |
+| **سقف حجم** | کل payload ≤ ۱۲KB، هر آرایه ≤ ۲۴ آیتم |
 | **Sanitize** | حذف کاراکترهای کنترلی و فشرده‌سازی فاصله‌ها |
-| **Rate limit** | سقف ۱۵۰ ثبت در ساعت برای کل سایت + ۳ ثبت در ساعت برای محتوای تکراری (هَش SHA-256) |
+| **Rate limit** | ۱۵۰ ثبت در ساعت برای کل سایت + ۳ ثبت در ساعت برای محتوای تکراری |
 | **LockService** | شمارنده‌ها و append ردیف‌ها تحت قفل — بدون race condition |
-| **بدون اسرار در کلاینت** | هیچ توکنی در کد فرانت نیست؛ فقط URL اسکریپت |
+| **احراز هویت مدیریتی** | `list/get/approve/reject/stats` توکن `API_TOKEN` می‌خواهند |
+| **بدون ایمیل** | هیچ اعلان ایمیلی وجود ندارد |
 
 ## مالکیت داده
 
-Sheet در حساب خود شماست. Apps Script فقط به همان Sheet دسترسی دارد (دسترسی اسکوپ
-اسکریپت). برای انتقال، هر وقت بخواهید می‌توانید Sheet را export کنید.
-
-## پیکربندی (بالای Code.gs)
-
-| پارامتر | پیش‌فرض | معنی |
-|---|---|---|
-| `MAX_JSON_CHARS` | 12000 | سقف حجم JSON ورودی |
-| `GLOBAL_HOUR_CAP` | 150 | سقف ثبت در ساعت برای کل سایت |
-| `FINGERPRINT_HOURLY_CAP` | 3 | سقف ثبت محتوای تکراری در ساعت |
-| `NOTIFY_EMAIL` | — | (Script Properties) ایمیل اطلاع‌رسانی |
+Sheet در حساب خود شماست. Apps Script فقط به همان Sheet دسترسی دارد. برای
+انتقال، هر وقت بخواهید می‌توانید Sheet را export کنید.
 
 ---
 
 ## English quick start
 
 1. Paste [`Code.gs`](Code.gs) into a new project at [script.google.com](https://script.google.com).
-2. Run the `setup` function once (creates the "Submissions" Google Sheet).
+2. Set the admin token once (Script Property `API_TOKEN`, or run `setApiToken("...")`).
 3. **Deploy → Web app** — Execute as *Me*, access *Anyone*.
 4. Paste the `/exec` URL into `assets/js/config.js` → `SUBMIT_TO`
    (keep `SUBMIT_MODE: "url"`).
-5. Submissions (games, services, DNS resolvers, corrections, country reports)
-   appear as rows in the sheet with `Status = NEW`.
 
-Security: honeypot + strict per-kind field whitelist and regex validation +
-12 KB payload cap + per-fingerprint (3/h) and global (150/h) rate limits +
-LockService for counters. No secrets live in the frontend.
+The sheet is created automatically on the first request — no `setup()` to run,
+no e-mail notifications. All admin endpoints (`list`, `get`, `approve`,
+`reject`, `stats`) need your token; the site form and the public `verify`
+endpoint do not.
+
+**Full documentation: [`API.md`](API.md).**

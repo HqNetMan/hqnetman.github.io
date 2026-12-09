@@ -312,6 +312,7 @@ def load_submissions():
                 data = json.loads(f.read_text(encoding="utf-8"))
                 for sv in data.get("services", []):
                     sv.setdefault("category", "web")
+                    sv.setdefault("country", "global")
                     sv["submitted_via"] = f.stem
                     extras.append(sv)
                     print(f"  [submission] service {sv.get('name')} ({f.name})")
@@ -383,6 +384,7 @@ def main() -> int:
             "slug": slug,
             "name": s["name"],
             "category": s.get("category", "web"),
+            "country": s.get("country", "global"),
             "summary": s.get("summary", ""),
             "status": status,
             "domains": domains,
@@ -410,6 +412,7 @@ def main() -> int:
                   "domains": totals["domains"], "networks": totals["networks"]},
         "services": [{
             "slug": s["slug"], "name": s["name"], "category": s["category"],
+            "country": s.get("country", "global"),
             "summary": s["summary"], "status": s["status"], "icon": None,
             **s["counts"],
         } for s in out_services],

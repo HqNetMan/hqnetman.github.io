@@ -15,6 +15,11 @@
     "aliases": { "type": "array", "items": { "type": "string" } },
     "genres": { "type": "array", "items": { "type": "string" } },
     "platforms": { "type": "array", "items": { "type": "string" } },
+    "package_name": {
+      "type": "object",
+      "description": "Platform-specific app identifier. android = package id (com.x.y), windows/mac = process name (game.exe), web = hostname. Empty object when unknown.",
+      "additionalProperties": { "type": "string" }
+    },
     "release_year": { "type": ["integer", "null"] },
     "icon": { "type": ["string", "null"], "description": "site-relative path or https URL" },
     "cover": { "type": ["string", "null"] },

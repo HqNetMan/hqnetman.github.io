@@ -1,1508 +1,1568 @@
 {
- "$doc": "Service catalog seed. Each entry documents the domains and (when published) the CIDR ranges of one online service. 'fetch' tells build_services.py where the official ranges live — every fetcher is keyless. fetch.format values: goog | cf-api | aws | azure-tags | m365 | telegram-txt | gh-meta | openai | asn. Community submissions from issues/anonymous form are merged on top of this file.",
- "services": [
-  {
-   "name": "Google",
-   "slug": "google",
-   "category": "web",
-   "summary": "Search, Gmail, YouTube, Maps, Drive, Meet — every range announced by Google's own network (AS15169).",
-   "domains": [
+  "$doc": "Service catalog seed. Each entry documents the domains and (when published) the CIDR ranges of one online service. 'fetch' tells build_services.py where the official ranges live — every fetcher is keyless. fetch.format values: goog | cf-api | aws | azure-tags | m365 | telegram-txt | gh-meta | openai | asn. Community submissions from issues/anonymous form are merged on top of this file.",
+  "services": [
     {
-     "host": "google.com",
-     "kind": "service",
-     "note": "Search and core services"
+      "name": "Google",
+      "slug": "google",
+      "category": "web",
+      "summary": "Search, Gmail, YouTube, Maps, Drive, Meet — every range announced by Google's own network (AS15169).",
+      "domains": [
+        {
+          "host": "google.com",
+          "kind": "service",
+          "note": "Search and core services"
+        },
+        {
+          "host": "youtube.com",
+          "kind": "service",
+          "note": "YouTube"
+        },
+        {
+          "host": "*.googlevideo.com",
+          "kind": "cdn",
+          "note": "YouTube video delivery"
+        },
+        {
+          "host": "ytimg.com",
+          "kind": "cdn",
+          "note": "YouTube images"
+        },
+        {
+          "host": "gstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "googleapis.com",
+          "kind": "service",
+          "note": "APIs"
+        },
+        {
+          "host": "googleusercontent.com",
+          "kind": "cdn",
+          "note": "user content"
+        },
+        {
+          "host": "gmail.com",
+          "kind": "service",
+          "note": "mail"
+        }
+      ],
+      "fetch": {
+        "format": "goog",
+        "url": "https://www.gstatic.com/ipranges/goog.json",
+        "label": "Google-owned network (all routes of AS15169)"
+      },
+      "country": "us"
     },
     {
-     "host": "youtube.com",
-     "kind": "service",
-     "note": "YouTube"
+      "name": "Google Cloud",
+      "slug": "google-cloud",
+      "category": "cloud",
+      "summary": "Customer-usable ranges of Google Cloud Platform — Compute Engine, App Engine, Cloud Run and friends.",
+      "domains": [
+        {
+          "host": "cloud.google.com",
+          "kind": "service",
+          "note": "GCP console"
+        },
+        {
+          "host": "*.appspot.com",
+          "kind": "service",
+          "note": "App Engine apps"
+        },
+        {
+          "host": "*.run.app",
+          "kind": "service",
+          "note": "Cloud Run apps"
+        }
+      ],
+      "fetch": {
+        "format": "goog",
+        "url": "https://www.gstatic.com/ipranges/cloud.json",
+        "label": "Google Cloud customer-usable ranges"
+      },
+      "country": "us"
     },
     {
-     "host": "*.googlevideo.com",
-     "kind": "cdn",
-     "note": "YouTube video delivery"
+      "name": "Amazon AWS",
+      "slug": "amazon-aws",
+      "category": "cloud",
+      "summary": "Every announced range of AWS — EC2, S3, CloudFront and all other services, in all regions.",
+      "domains": [
+        {
+          "host": "aws.amazon.com",
+          "kind": "service",
+          "note": "AWS console"
+        },
+        {
+          "host": "amazonaws.com",
+          "kind": "service",
+          "note": "service endpoints"
+        },
+        {
+          "host": "*.amazonaws.com",
+          "kind": "cdn",
+          "note": "per-service endpoints (S3, ELB, RDS…)"
+        }
+      ],
+      "fetch": {
+        "format": "aws",
+        "url": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+        "label": "AWS official ip-ranges"
+      },
+      "country": "us"
     },
     {
-     "host": "ytimg.com",
-     "kind": "cdn",
-     "note": "YouTube images"
+      "name": "Microsoft Azure",
+      "slug": "microsoft-azure",
+      "category": "cloud",
+      "summary": "Azure data-center ranges from Microsoft's official Service Tags file (updated weekly).",
+      "domains": [
+        {
+          "host": "azure.com",
+          "kind": "service",
+          "note": "Azure portal"
+        },
+        {
+          "host": "microsoft.com",
+          "kind": "service",
+          "note": "Microsoft core"
+        },
+        {
+          "host": "windows.net",
+          "kind": "service",
+          "note": "Azure storage & services"
+        },
+        {
+          "host": "*.blob.core.windows.net",
+          "kind": "cdn",
+          "note": "Blob storage"
+        },
+        {
+          "host": "azureedge.net",
+          "kind": "cdn",
+          "note": "Azure CDN"
+        }
+      ],
+      "fetch": {
+        "format": "azure-tags",
+        "url": "https://www.microsoft.com/en-us/download/confirmation.aspx?id=56519",
+        "label": "Azure Service Tags (public cloud)",
+        "tags": [
+          "AzureCloud",
+          "AzureFrontDoor",
+          "AzureDNS"
+        ]
+      },
+      "country": "us"
     },
     {
-     "host": "gstatic.com",
-     "kind": "cdn",
-     "note": "static assets"
+      "name": "Microsoft 365",
+      "slug": "microsoft-365",
+      "category": "cloud",
+      "summary": "Official Microsoft 365 endpoints — Exchange Online, SharePoint, Teams — published weekly by Microsoft.",
+      "domains": [
+        {
+          "host": "outlook.office.com",
+          "kind": "service",
+          "note": "Outlook web"
+        },
+        {
+          "host": "outlook.office365.com",
+          "kind": "service",
+          "note": "Exchange Online"
+        },
+        {
+          "host": "*.protection.outlook.com",
+          "kind": "service",
+          "note": "mail filtering (EOP)"
+        },
+        {
+          "host": "*.sharepoint.com",
+          "kind": "service",
+          "note": "SharePoint / OneDrive"
+        },
+        {
+          "host": "teams.microsoft.com",
+          "kind": "service",
+          "note": "Teams"
+        },
+        {
+          "host": "*.teams.microsoft.com",
+          "kind": "service",
+          "note": "Teams media"
+        }
+      ],
+      "fetch": {
+        "format": "m365",
+        "url": "https://endpoints.office.com/endpoints/worldwide?clientrequestid=b10c5ed1-bad1-445f-a38f-8f3a2c24be62",
+        "label": "Microsoft 365 endpoints web service (worldwide)"
+      },
+      "country": "us"
     },
     {
-     "host": "googleapis.com",
-     "kind": "service",
-     "note": "APIs"
+      "name": "Cloudflare",
+      "slug": "cloudflare",
+      "category": "cloud",
+      "summary": "The anycast network behind Cloudflare's CDN, WARP and Workers.",
+      "domains": [
+        {
+          "host": "cloudflare.com",
+          "kind": "service",
+          "note": "Cloudflare site & dashboard"
+        },
+        {
+          "host": "*.cloudflare.com",
+          "kind": "service",
+          "note": "per-customer endpoints"
+        },
+        {
+          "host": "workers.dev",
+          "kind": "service",
+          "note": "Workers"
+        },
+        {
+          "host": "pages.dev",
+          "kind": "service",
+          "note": "Cloudflare Pages"
+        }
+      ],
+      "fetch": {
+        "format": "cf-api",
+        "url": "https://api.cloudflare.com/client/v4/ips",
+        "label": "Cloudflare official /client/v4/ips"
+      },
+      "country": "us"
     },
     {
-     "host": "googleusercontent.com",
-     "kind": "cdn",
-     "note": "user content"
+      "name": "Telegram",
+      "slug": "telegram",
+      "category": "messaging",
+      "summary": "Official data-center ranges Telegram publishes for its Messenger backends and Bot API.",
+      "domains": [
+        {
+          "host": "telegram.org",
+          "kind": "service",
+          "note": "core services"
+        },
+        {
+          "host": "web.telegram.org",
+          "kind": "service",
+          "note": "Telegram Web"
+        },
+        {
+          "host": "core.telegram.org",
+          "kind": "service",
+          "note": "API docs & Bot API"
+        },
+        {
+          "host": "t.me",
+          "kind": "service",
+          "note": "short links"
+        }
+      ],
+      "fetch": {
+        "format": "telegram-txt",
+        "url": "https://core.telegram.org/resources/cidr.txt",
+        "label": "Telegram official cidr.txt"
+      },
+      "country": "global"
     },
     {
-     "host": "gmail.com",
-     "kind": "service",
-     "note": "mail"
+      "name": "GitHub",
+      "slug": "github",
+      "category": "dev",
+      "summary": "Official published ranges for GitHub: git, API, web, Pages, Actions and Packages.",
+      "domains": [
+        {
+          "host": "github.com",
+          "kind": "service",
+          "note": "main site"
+        },
+        {
+          "host": "api.github.com",
+          "kind": "service",
+          "note": "REST API"
+        },
+        {
+          "host": "*.githubusercontent.com",
+          "kind": "cdn",
+          "note": "avatars, raw, gists"
+        },
+        {
+          "host": "github.io",
+          "kind": "service",
+          "note": "GitHub Pages"
+        },
+        {
+          "host": "githubassets.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "codeload.github.com",
+          "kind": "service",
+          "note": "archive downloads"
+        }
+      ],
+      "fetch": {
+        "format": "gh-meta",
+        "url": "https://api.github.com/meta",
+        "label": "GitHub official meta endpoint"
+      },
+      "country": "us"
+    },
+    {
+      "name": "OpenAI / ChatGPT",
+      "slug": "openai-chatgpt",
+      "category": "ai",
+      "summary": "Published egress ranges of ChatGPT app traffic and OpenAI's crawlers (GPTBot, OAI-SearchBot).",
+      "domains": [
+        {
+          "host": "openai.com",
+          "kind": "service",
+          "note": "main site & API docs"
+        },
+        {
+          "host": "chatgpt.com",
+          "kind": "service",
+          "note": "ChatGPT app"
+        },
+        {
+          "host": "api.openai.com",
+          "kind": "service",
+          "note": "OpenAI API"
+        },
+        {
+          "host": "oaistatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "oaiusercontent.com",
+          "kind": "cdn",
+          "note": "user content"
+        }
+      ],
+      "fetch": {
+        "format": "openai",
+        "url": "https://openai.com/chatgpt-user.json",
+        "label": "OpenAI published ranges",
+        "files": [
+          {
+            "url": "https://openai.com/chatgpt-user.json",
+            "label": "ChatGPT app (user-initiated)"
+          },
+          {
+            "url": "https://openai.com/gptbot.json",
+            "label": "GPTBot crawler"
+          },
+          {
+            "url": "https://openai.com/searchbot.json",
+            "label": "OAI-SearchBot crawler"
+          }
+        ]
+      },
+      "country": "us"
+    },
+    {
+      "name": "Meta — Facebook, Instagram, WhatsApp",
+      "slug": "meta",
+      "category": "social",
+      "summary": "Ranges announced by Meta's own network (AS32934) — Facebook, Instagram, WhatsApp, Messenger.",
+      "domains": [
+        {
+          "host": "facebook.com",
+          "kind": "service",
+          "note": "Facebook"
+        },
+        {
+          "host": "*.facebook.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "instagram.com",
+          "kind": "service",
+          "note": "Instagram"
+        },
+        {
+          "host": "whatsapp.com",
+          "kind": "service",
+          "note": "WhatsApp"
+        },
+        {
+          "host": "*.whatsapp.com",
+          "kind": "service",
+          "note": "WhatsApp services"
+        },
+        {
+          "host": "wa.me",
+          "kind": "service",
+          "note": "WhatsApp short links"
+        },
+        {
+          "host": "*.fbcdn.net",
+          "kind": "cdn",
+          "note": "Facebook media CDN"
+        },
+        {
+          "host": "*.cdninstagram.com",
+          "kind": "cdn",
+          "note": "Instagram media CDN"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32934",
+        "label": "RIPEstat announced prefixes of AS32934",
+        "asn": "AS32934",
+        "org": "Meta Platforms, Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "X / Twitter",
+      "slug": "x-twitter",
+      "category": "social",
+      "summary": "Ranges announced by X Corp's network (AS13414).",
+      "domains": [
+        {
+          "host": "x.com",
+          "kind": "service",
+          "note": "X (Twitter)"
+        },
+        {
+          "host": "twitter.com",
+          "kind": "service",
+          "note": "legacy domain"
+        },
+        {
+          "host": "api.x.com",
+          "kind": "service",
+          "note": "X API"
+        },
+        {
+          "host": "*.twimg.com",
+          "kind": "cdn",
+          "note": "media CDN"
+        },
+        {
+          "host": "t.co",
+          "kind": "service",
+          "note": "short links"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS13414",
+        "label": "RIPEstat announced prefixes of AS13414",
+        "asn": "AS13414",
+        "org": "X Corp."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Netflix",
+      "slug": "netflix",
+      "category": "streaming",
+      "summary": "Netflix Open Connect (AS2906) — the dedicated CDN backbone that streams all Netflix content.",
+      "domains": [
+        {
+          "host": "netflix.com",
+          "kind": "service",
+          "note": "site & API"
+        },
+        {
+          "host": "*.netflix.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "*.nflxvideo.net",
+          "kind": "cdn",
+          "note": "Open Connect video streaming"
+        },
+        {
+          "host": "nflximg.net",
+          "kind": "cdn",
+          "note": "images"
+        },
+        {
+          "host": "*.nflxso.net",
+          "kind": "service",
+          "note": "sign-up & billing"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS2906",
+        "label": "RIPEstat announced prefixes of AS2906",
+        "asn": "AS2906",
+        "org": "Netflix, Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Twitch",
+      "slug": "twitch",
+      "category": "streaming",
+      "summary": "Web, API and CDN domains. Twitch video delivery rides Amazon's network — see the amazon-aws entry.",
+      "domains": [
+        {
+          "host": "twitch.tv",
+          "kind": "service",
+          "note": "main site"
+        },
+        {
+          "host": "*.twitch.tv",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "twitchcdn.net",
+          "kind": "cdn",
+          "note": "media CDN"
+        },
+        {
+          "host": "jtvnw.net",
+          "kind": "cdn",
+          "note": "legacy media CDN"
+        }
+      ],
+      "fetch": null,
+      "status": "domains-only",
+      "fetch_note": "Twitch does not publish its own IP ranges. Video delivery runs on Amazon's infrastructure — the amazon-aws entry covers those ranges; the REST API and web sit behind standard clouds/CDNs.",
+      "country": "us"
+    },
+    {
+      "name": "Steam / Valve",
+      "slug": "steam-valve",
+      "category": "gaming",
+      "summary": "Valve's network (AS32590) and the Steam Datagram Relay. Per-game relay details live in GameNetDB.",
+      "domains": [
+        {
+          "host": "steampowered.com",
+          "kind": "service",
+          "note": "store, API, community"
+        },
+        {
+          "host": "steamcommunity.com",
+          "kind": "service",
+          "note": "community"
+        },
+        {
+          "host": "*.steamcontent.com",
+          "kind": "cdn",
+          "note": "content / download CDN"
+        },
+        {
+          "host": "steamstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32590",
+        "label": "RIPEstat announced prefixes of AS32590",
+        "asn": "AS32590",
+        "org": "Valve Corporation",
+        "note": "For per-game relay POPs and ports see the GameNetDB section."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Discord",
+      "slug": "discord",
+      "category": "gaming",
+      "summary": "REST, gateway, CDN and voice domains. Discord publishes no official IP ranges — REST sits behind Cloudflare.",
+      "status": "domains-only",
+      "domains": [
+        {
+          "host": "discord.com",
+          "kind": "service",
+          "note": "main site & REST API"
+        },
+        {
+          "host": "gateway.discord.gg",
+          "kind": "service",
+          "note": "websocket gateway"
+        },
+        {
+          "host": "discord.gg",
+          "kind": "service",
+          "note": "invites"
+        },
+        {
+          "host": "discordapp.com",
+          "kind": "service",
+          "note": "legacy services"
+        },
+        {
+          "host": "cdn.discordapp.com",
+          "kind": "cdn",
+          "note": "attachments CDN"
+        },
+        {
+          "host": "*.discordapp.net",
+          "kind": "cdn",
+          "note": "voice media"
+        }
+      ],
+      "fetch": null,
+      "fetch_note": "No official public ranges exist. Community-documented server lists exist but change without notice.",
+      "country": "us"
+    },
+    {
+      "name": "Spotify",
+      "slug": "spotify",
+      "category": "streaming",
+      "summary": "Web, API and audio-CDN domains; Spotify publishes no IP ranges.",
+      "status": "domains-only",
+      "domains": [
+        {
+          "host": "spotify.com",
+          "kind": "service",
+          "note": "site & API"
+        },
+        {
+          "host": "*.spotify.com",
+          "kind": "service",
+          "note": "subservices"
+        },
+        {
+          "host": "scdn.co",
+          "kind": "cdn",
+          "note": "audio CDN"
+        },
+        {
+          "host": "*.scdn.co",
+          "kind": "cdn",
+          "note": "audio CDN hosts"
+        },
+        {
+          "host": "spotifycdn.com",
+          "kind": "cdn",
+          "note": "images"
+        }
+      ],
+      "fetch": null,
+      "fetch_note": "No official public ranges exist; audio delivery runs on Spotify's own and rented networks.",
+      "country": "se"
+    },
+    {
+      "name": "Wikimedia",
+      "slug": "wikimedia",
+      "category": "web",
+      "summary": "Wikipedia and sibling projects, served from Wikimedia's own network (AS14907).",
+      "domains": [
+        {
+          "host": "wikipedia.org",
+          "kind": "service",
+          "note": "Wikipedia"
+        },
+        {
+          "host": "*.wikipedia.org",
+          "kind": "service",
+          "note": "language editions"
+        },
+        {
+          "host": "wikimedia.org",
+          "kind": "service",
+          "note": "foundation services"
+        },
+        {
+          "host": "wiktionary.org",
+          "kind": "service",
+          "note": "Wiktionary"
+        },
+        {
+          "host": "wikidata.org",
+          "kind": "service",
+          "note": "Wikidata"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS14907",
+        "label": "RIPEstat announced prefixes of AS14907",
+        "asn": "AS14907",
+        "org": "Wikimedia Foundation Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Apple",
+      "slug": "apple",
+      "category": "web",
+      "summary": "iCloud, App Store, iMessage and every other Apple service — plus all routes announced by Apple's own network (AS714).",
+      "domains": [
+        {
+          "host": "apple.com",
+          "kind": "service",
+          "note": "Apple core"
+        },
+        {
+          "host": "icloud.com",
+          "kind": "service",
+          "note": "iCloud"
+        },
+        {
+          "host": "apps.apple.com",
+          "kind": "service",
+          "note": "App Store"
+        },
+        {
+          "host": "cdn-apple.com",
+          "kind": "cdn",
+          "note": "Apple CDN"
+        },
+        {
+          "host": "me.com",
+          "kind": "service",
+          "note": "iCloud mail/legacy"
+        },
+        {
+          "host": "itunes.apple.com",
+          "kind": "service",
+          "note": "iTunes / media"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS714",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS714",
+        "label": "Apple-owned network (AS714)",
+        "org": "Apple Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "TikTok",
+      "slug": "tiktok",
+      "category": "social",
+      "summary": "ByteDance's short-video network — TikTok app, CDN and overseas delivery infrastructure.",
+      "domains": [
+        {
+          "host": "tiktok.com",
+          "kind": "service",
+          "note": "TikTok web/app"
+        },
+        {
+          "host": "*.tiktokcdn.com",
+          "kind": "cdn",
+          "note": "video/images CDN"
+        },
+        {
+          "host": "tiktokv.com",
+          "kind": "service",
+          "note": "app API endpoints"
+        },
+        {
+          "host": "byteoversea.com",
+          "kind": "service",
+          "note": "ByteDance overseas infra"
+        },
+        {
+          "host": "ibyteimg.com",
+          "kind": "cdn",
+          "note": "ByteDance images"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS396986",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS396986",
+        "label": "ByteDance / TikTok backbone",
+        "org": "ByteDance Inc."
+      },
+      "country": "cn"
+    },
+    {
+      "name": "Snapchat",
+      "slug": "snapchat",
+      "category": "social",
+      "summary": "Snap Inc.'s messaging and camera platform — app endpoints and media CDN.",
+      "domains": [
+        {
+          "host": "snapchat.com",
+          "kind": "service",
+          "note": "Snapchat web/app"
+        },
+        {
+          "host": "*.sc-cdn.net",
+          "kind": "cdn",
+          "note": "media CDN"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Reddit",
+      "slug": "reddit",
+      "category": "social",
+      "summary": "The front page of the internet — Reddit app/web endpoints and static asset domains (hosted on AWS).",
+      "domains": [
+        {
+          "host": "reddit.com",
+          "kind": "service",
+          "note": "Reddit core"
+        },
+        {
+          "host": "redd.it",
+          "kind": "service",
+          "note": "short links"
+        },
+        {
+          "host": "redditstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        },
+        {
+          "host": "redditmedia.com",
+          "kind": "cdn",
+          "note": "media"
+        },
+        {
+          "host": "redditinc.com",
+          "kind": "service",
+          "note": "corporate"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "LinkedIn",
+      "slug": "linkedin",
+      "category": "social",
+      "summary": "Microsoft's professional network — plus the routes LinkedIn announces through its own AS14413.",
+      "domains": [
+        {
+          "host": "linkedin.com",
+          "kind": "service",
+          "note": "LinkedIn core"
+        },
+        {
+          "host": "licdn.com",
+          "kind": "cdn",
+          "note": "static/media CDN"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS14413",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS14413",
+        "label": "LinkedIn-owned network",
+        "org": "LinkedIn Corporation"
+      },
+      "country": "us"
+    },
+    {
+      "name": "Dropbox",
+      "slug": "dropbox",
+      "category": "web",
+      "summary": "File sync and sharing — content delivery domains plus Dropbox's own announced network (AS19679).",
+      "domains": [
+        {
+          "host": "dropbox.com",
+          "kind": "service",
+          "note": "Dropbox core"
+        },
+        {
+          "host": "dropboxusercontent.com",
+          "kind": "cdn",
+          "note": "file content delivery"
+        },
+        {
+          "host": "dropboxapi.com",
+          "kind": "service",
+          "note": "API"
+        },
+        {
+          "host": "dropboxstatic.com",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS19679",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS19679",
+        "label": "Dropbox-owned network",
+        "org": "Dropbox, Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Zoom",
+      "slug": "zoom",
+      "category": "web",
+      "summary": "Zoom meetings and webinars — client endpoints and the dedicated Zoom for Government domain.",
+      "domains": [
+        {
+          "host": "zoom.us",
+          "kind": "service",
+          "note": "Zoom meetings"
+        },
+        {
+          "host": "zoomgov.com",
+          "kind": "service",
+          "note": "Zoom for Government"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Slack",
+      "slug": "slack",
+      "category": "web",
+      "summary": "Team chat and huddles — workspace endpoints and Slack's asset edge.",
+      "domains": [
+        {
+          "host": "slack.com",
+          "kind": "service",
+          "note": "Slack core/API"
+        },
+        {
+          "host": "slack-edge.com",
+          "kind": "cdn",
+          "note": "assets & files edge"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Proton",
+      "slug": "proton",
+      "category": "web",
+      "summary": "Privacy suite from Switzerland — Proton Mail, Drive, VPN and Pass, on Proton's own Swiss network (AS62371).",
+      "domains": [
+        {
+          "host": "proton.me",
+          "kind": "service",
+          "note": "Proton Mail/Drive/Pass"
+        },
+        {
+          "host": "protonmail.com",
+          "kind": "service",
+          "note": "legacy mail domain"
+        },
+        {
+          "host": "protonvpn.com",
+          "kind": "service",
+          "note": "Proton VPN"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS62371",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS62371",
+        "label": "Proton-owned network (Switzerland)",
+        "org": "Proton AG"
+      },
+      "country": "ch"
+    },
+    {
+      "name": "Ubisoft",
+      "slug": "ubisoft",
+      "category": "gaming",
+      "summary": "Ubisoft Connect, storefront and online services for Rainbow Six, The Division, Assassin's Creed and friends.",
+      "domains": [
+        {
+          "host": "ubisoft.com",
+          "kind": "service",
+          "note": "Ubisoft core"
+        },
+        {
+          "host": "ubi.com",
+          "kind": "service",
+          "note": "short domain / connect"
+        }
+      ],
+      "country": "fr"
+    },
+    {
+      "name": "EA (Electronic Arts)",
+      "slug": "ea",
+      "category": "gaming",
+      "summary": "EA app (ex-Origin), EA Play and the online backends behind EA SPORTS FC and friends.",
+      "domains": [
+        {
+          "host": "ea.com",
+          "kind": "service",
+          "note": "EA core"
+        },
+        {
+          "host": "origin.com",
+          "kind": "service",
+          "note": "EA app / store"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Epic Games",
+      "slug": "epic-games",
+      "category": "gaming",
+      "summary": "Epic Games Store, Fortnite services, Unreal Engine — account, commerce and delivery domains.",
+      "domains": [
+        {
+          "host": "epicgames.com",
+          "kind": "service",
+          "note": "store & accounts"
+        },
+        {
+          "host": "epicgames.dev",
+          "kind": "service",
+          "note": "auth/OIDC & game services"
+        },
+        {
+          "host": "unrealengine.com",
+          "kind": "service",
+          "note": "Unreal Engine"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Riot Games",
+      "slug": "riot-games",
+      "category": "gaming",
+      "summary": "The League of Legends / VALORANT company — client, accounts and the Riot backbone (AS6507).",
+      "domains": [
+        {
+          "host": "riotgames.com",
+          "kind": "service",
+          "note": "Riot client & accounts"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS6507",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS6507",
+        "label": "Riot Games backbone",
+        "org": "Riot Games, Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Blizzard Entertainment",
+      "slug": "blizzard",
+      "category": "gaming",
+      "summary": "Battle.net services plus the whole Blizzard network (AS57976) — WoW, Diablo, Overwatch, StarCraft.",
+      "domains": [
+        {
+          "host": "battle.net",
+          "kind": "service",
+          "note": "Battle.net client/shop"
+        },
+        {
+          "host": "blizzard.com",
+          "kind": "service",
+          "note": "Blizzard core"
+        }
+      ],
+      "fetch": {
+        "format": "asn",
+        "asn": "AS57976",
+        "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS57976",
+        "label": "Blizzard-owned network",
+        "org": "Blizzard Entertainment, Inc."
+      },
+      "country": "us"
+    },
+    {
+      "name": "Rockstar Games",
+      "slug": "rockstar-games",
+      "category": "gaming",
+      "summary": "Social Club, GTA Online services and the Rockstar launcher ecosystem.",
+      "domains": [
+        {
+          "host": "rockstargames.com",
+          "kind": "service",
+          "note": "Rockstar core / Social Club"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Mojang / Minecraft",
+      "slug": "mojang-minecraft",
+      "category": "gaming",
+      "summary": "Minecraft session, authentication and services domains — gameplay servers themselves are community-hosted.",
+      "domains": [
+        {
+          "host": "minecraft.net",
+          "kind": "service",
+          "note": "Minecraft site & services"
+        },
+        {
+          "host": "minecraftservices.com",
+          "kind": "service",
+          "note": "session/auth API"
+        },
+        {
+          "host": "mojang.com",
+          "kind": "service",
+          "note": "Mojang accounts"
+        }
+      ],
+      "country": "se"
+    },
+    {
+      "name": "Nintendo",
+      "slug": "nintendo",
+      "category": "gaming",
+      "summary": "Nintendo eShop, accounts and online play endpoints for Switch.",
+      "domains": [
+        {
+          "host": "nintendo.com",
+          "kind": "service",
+          "note": "Nintendo core"
+        },
+        {
+          "host": "nintendo.net",
+          "kind": "cdn",
+          "note": "CDN / downloads"
+        }
+      ],
+      "country": "jp"
+    },
+    {
+      "name": "PlayStation",
+      "slug": "playstation",
+      "category": "gaming",
+      "summary": "PSN accounts, store and online play — Sony's PlayStation Network domains.",
+      "domains": [
+        {
+          "host": "playstation.com",
+          "kind": "service",
+          "note": "PlayStation core"
+        },
+        {
+          "host": "playstation.net",
+          "kind": "service",
+          "note": "PSN auth/multiplayer/CDN"
+        }
+      ],
+      "country": "jp"
+    },
+    {
+      "name": "Xbox",
+      "slug": "xbox",
+      "category": "gaming",
+      "summary": "Xbox Live, Game Pass and the Microsoft gaming storefront.",
+      "domains": [
+        {
+          "host": "xbox.com",
+          "kind": "service",
+          "note": "Xbox core"
+        },
+        {
+          "host": "xboxlive.com",
+          "kind": "service",
+          "note": "Xbox Live services"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Unity",
+      "slug": "unity",
+      "category": "gaming",
+      "summary": "Unity gaming services — engine, ads and multiplayer backends used by thousands of mobile games.",
+      "domains": [
+        {
+          "host": "unity.com",
+          "kind": "service",
+          "note": "Unity core"
+        },
+        {
+          "host": "unity3d.com",
+          "kind": "service",
+          "note": "engine & downloads"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Nexus Mods",
+      "slug": "nexus-mods",
+      "category": "gaming",
+      "summary": "The biggest PC game mod library — site, API and mod download endpoints.",
+      "domains": [
+        {
+          "host": "nexusmods.com",
+          "kind": "service",
+          "note": "Nexus Mods core"
+        }
+      ],
+      "country": "gb"
+    },
+    {
+      "name": "Anthropic / Claude",
+      "slug": "anthropic-claude",
+      "category": "ai",
+      "summary": "Claude assistant and the Anthropic API.",
+      "domains": [
+        {
+          "host": "claude.ai",
+          "kind": "service",
+          "note": "Claude assistant"
+        },
+        {
+          "host": "anthropic.com",
+          "kind": "service",
+          "note": "Anthropic / API"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Perplexity",
+      "slug": "perplexity",
+      "category": "ai",
+      "summary": "The AI answer engine — app, API and image delivery.",
+      "domains": [
+        {
+          "host": "perplexity.ai",
+          "kind": "service",
+          "note": "Perplexity app/API"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Hugging Face",
+      "slug": "hugging-face",
+      "category": "ai",
+      "summary": "The AI model hub — model hosting, datasets and the inference API.",
+      "domains": [
+        {
+          "host": "huggingface.co",
+          "kind": "service",
+          "note": "Hub & Spaces"
+        },
+        {
+          "host": "hf.co",
+          "kind": "service",
+          "note": "short links / CDN"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "GitLab",
+      "slug": "gitlab",
+      "category": "dev",
+      "summary": "The DevOps platform — SaaS endpoints and static asset domains.",
+      "domains": [
+        {
+          "host": "gitlab.com",
+          "kind": "service",
+          "note": "GitLab SaaS"
+        },
+        {
+          "host": "gitlab-static.net",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Docker",
+      "slug": "docker",
+      "category": "dev",
+      "summary": "Docker Hub registry and Docker Desktop services.",
+      "domains": [
+        {
+          "host": "docker.com",
+          "kind": "service",
+          "note": "Docker core"
+        },
+        {
+          "host": "docker.io",
+          "kind": "service",
+          "note": "Hub registry"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Stack Overflow / Stack Exchange",
+      "slug": "stack-overflow",
+      "category": "dev",
+      "summary": "Q&A network — Stack Overflow, the Stack Exchange sites and their asset domains.",
+      "domains": [
+        {
+          "host": "stackoverflow.com",
+          "kind": "service",
+          "note": "Stack Overflow"
+        },
+        {
+          "host": "stackexchange.com",
+          "kind": "service",
+          "note": "Stack Exchange network"
+        },
+        {
+          "host": "sstatic.net",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Kick",
+      "slug": "kick",
+      "category": "streaming",
+      "summary": "The live-streaming platform — app, API and video delivery.",
+      "domains": [
+        {
+          "host": "kick.com",
+          "kind": "service",
+          "note": "Kick core/stream"
+        }
+      ],
+      "country": "au"
+    },
+    {
+      "name": "DuckDuckGo",
+      "slug": "duckduckgo",
+      "category": "web",
+      "summary": "The privacy search engine — search endpoints and static assets.",
+      "domains": [
+        {
+          "host": "duckduckgo.com",
+          "kind": "service",
+          "note": "search"
+        },
+        {
+          "host": "duck.co",
+          "kind": "service",
+          "note": "short domain / assets"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Yahoo",
+      "slug": "yahoo",
+      "category": "web",
+      "summary": "Yahoo portal, Mail and Fantasy — plus the yimg.com asset network.",
+      "domains": [
+        {
+          "host": "yahoo.com",
+          "kind": "service",
+          "note": "Yahoo portal & mail"
+        },
+        {
+          "host": "yimg.com",
+          "kind": "cdn",
+          "note": "static assets"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "MEGA",
+      "slug": "mega",
+      "category": "web",
+      "summary": "End-to-end encrypted cloud storage — web/app endpoints and file delivery.",
+      "domains": [
+        {
+          "host": "mega.nz",
+          "kind": "service",
+          "note": "MEGA core"
+        },
+        {
+          "host": "mega.io",
+          "kind": "service",
+          "note": "corporate / apps"
+        }
+      ],
+      "country": "nz"
+    },
+    {
+      "name": "Duolingo",
+      "slug": "duolingo",
+      "category": "web",
+      "summary": "Language learning — app/web endpoints (hosted on public cloud).",
+      "domains": [
+        {
+          "host": "duolingo.com",
+          "kind": "service",
+          "note": "Duolingo app/web"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Shahid",
+      "slug": "shahid",
+      "category": "streaming",
+      "summary": "MBC's streaming platform — the biggest Arabic VOD service, widely watched in the region.",
+      "domains": [
+        {
+          "host": "shahid.net",
+          "kind": "service",
+          "note": "Shahid core"
+        },
+        {
+          "host": "shahid.mbc.net",
+          "kind": "service",
+          "note": "MBC portal"
+        }
+      ],
+      "country": "sa"
+    },
+    {
+      "name": "IMO",
+      "slug": "imo",
+      "category": "messaging",
+      "summary": "The light video-call & chat app hugely popular in Iran and the region.",
+      "domains": [
+        {
+          "host": "imo.im",
+          "kind": "service",
+          "note": "IMO core/API"
+        }
+      ],
+      "country": "us"
+    },
+    {
+      "name": "Viber",
+      "slug": "viber",
+      "category": "messaging",
+      "summary": "Rakuten's messenger — chat, calls and the Viber Out calling service.",
+      "domains": [
+        {
+          "host": "viber.com",
+          "kind": "service",
+          "note": "Viber core/API"
+        }
+      ],
+      "country": "jp"
+    },
+    {
+      "name": "Aparat",
+      "slug": "aparat",
+      "category": "iran",
+      "summary": "Iran's main video-sharing platform (آپارات) — site and its video delivery network.",
+      "domains": [
+        {
+          "host": "aparat.com",
+          "kind": "service",
+          "note": "Aparat core"
+        },
+        {
+          "host": "*.aparat.host",
+          "kind": "cdn",
+          "note": "video delivery"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Filimo",
+      "slug": "filimo",
+      "category": "iran",
+      "summary": "Iranian movie & series streaming (فیلیمو) from the Aparat team.",
+      "domains": [
+        {
+          "host": "filimo.com",
+          "kind": "service",
+          "note": "Filimo core"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Digikala",
+      "slug": "digikala",
+      "category": "iran",
+      "summary": "Iran's biggest online store (دیجی‌کالا) — site, app and API endpoints.",
+      "domains": [
+        {
+          "host": "digikala.com",
+          "kind": "service",
+          "note": "Digikala core/API"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Cafe Bazaar",
+      "slug": "cafe-bazaar",
+      "category": "iran",
+      "summary": "Iran's Android app store (کافه‌بازار) — app distribution and developer services.",
+      "domains": [
+        {
+          "host": "cafebazaar.ir",
+          "kind": "service",
+          "note": "Bazaar store & API"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Snapp",
+      "slug": "snapp",
+      "category": "iran",
+      "summary": "Iran's leading ride-hailing super-app (اسنپ) — app APIs and mapping services.",
+      "domains": [
+        {
+          "host": "snapp.ir",
+          "kind": "service",
+          "note": "Snapp core/API"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Divar",
+      "slug": "divar",
+      "category": "iran",
+      "summary": "Iran's classifieds marketplace (دیوار).",
+      "domains": [
+        {
+          "host": "divar.ir",
+          "kind": "service",
+          "note": "Divar core/API"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Bale",
+      "slug": "bale",
+      "category": "iran",
+      "summary": "The Iranian national messenger (بله) — chat, payments and bot platform.",
+      "domains": [
+        {
+          "host": "bale.ai",
+          "kind": "service",
+          "note": "Bale core/API"
+        }
+      ],
+      "country": "iran"
+    },
+    {
+      "name": "Eitaa",
+      "slug": "eitaa",
+      "category": "iran",
+      "summary": "Iranian messenger (ایتا) — channels, chat and media.",
+      "domains": [
+        {
+          "host": "eitaa.com",
+          "kind": "service",
+          "note": "Eitaa core/API"
+        }
+      ],
+      "country": "iran"
     }
-   ],
-   "fetch": {
-    "format": "goog",
-    "url": "https://www.gstatic.com/ipranges/goog.json",
-    "label": "Google-owned network (all routes of AS15169)"
-   }
-  },
-  {
-   "name": "Google Cloud",
-   "slug": "google-cloud",
-   "category": "cloud",
-   "summary": "Customer-usable ranges of Google Cloud Platform — Compute Engine, App Engine, Cloud Run and friends.",
-   "domains": [
-    {
-     "host": "cloud.google.com",
-     "kind": "service",
-     "note": "GCP console"
-    },
-    {
-     "host": "*.appspot.com",
-     "kind": "service",
-     "note": "App Engine apps"
-    },
-    {
-     "host": "*.run.app",
-     "kind": "service",
-     "note": "Cloud Run apps"
-    }
-   ],
-   "fetch": {
-    "format": "goog",
-    "url": "https://www.gstatic.com/ipranges/cloud.json",
-    "label": "Google Cloud customer-usable ranges"
-   }
-  },
-  {
-   "name": "Amazon AWS",
-   "slug": "amazon-aws",
-   "category": "cloud",
-   "summary": "Every announced range of AWS — EC2, S3, CloudFront and all other services, in all regions.",
-   "domains": [
-    {
-     "host": "aws.amazon.com",
-     "kind": "service",
-     "note": "AWS console"
-    },
-    {
-     "host": "amazonaws.com",
-     "kind": "service",
-     "note": "service endpoints"
-    },
-    {
-     "host": "*.amazonaws.com",
-     "kind": "cdn",
-     "note": "per-service endpoints (S3, ELB, RDS…)"
-    }
-   ],
-   "fetch": {
-    "format": "aws",
-    "url": "https://ip-ranges.amazonaws.com/ip-ranges.json",
-    "label": "AWS official ip-ranges"
-   }
-  },
-  {
-   "name": "Microsoft Azure",
-   "slug": "microsoft-azure",
-   "category": "cloud",
-   "summary": "Azure data-center ranges from Microsoft's official Service Tags file (updated weekly).",
-   "domains": [
-    {
-     "host": "azure.com",
-     "kind": "service",
-     "note": "Azure portal"
-    },
-    {
-     "host": "microsoft.com",
-     "kind": "service",
-     "note": "Microsoft core"
-    },
-    {
-     "host": "windows.net",
-     "kind": "service",
-     "note": "Azure storage & services"
-    },
-    {
-     "host": "*.blob.core.windows.net",
-     "kind": "cdn",
-     "note": "Blob storage"
-    },
-    {
-     "host": "azureedge.net",
-     "kind": "cdn",
-     "note": "Azure CDN"
-    }
-   ],
-   "fetch": {
-    "format": "azure-tags",
-    "url": "https://www.microsoft.com/en-us/download/confirmation.aspx?id=56519",
-    "label": "Azure Service Tags (public cloud)",
-    "tags": [
-     "AzureCloud",
-     "AzureFrontDoor",
-     "AzureDNS"
-    ]
-   }
-  },
-  {
-   "name": "Microsoft 365",
-   "slug": "microsoft-365",
-   "category": "cloud",
-   "summary": "Official Microsoft 365 endpoints — Exchange Online, SharePoint, Teams — published weekly by Microsoft.",
-   "domains": [
-    {
-     "host": "outlook.office.com",
-     "kind": "service",
-     "note": "Outlook web"
-    },
-    {
-     "host": "outlook.office365.com",
-     "kind": "service",
-     "note": "Exchange Online"
-    },
-    {
-     "host": "*.protection.outlook.com",
-     "kind": "service",
-     "note": "mail filtering (EOP)"
-    },
-    {
-     "host": "*.sharepoint.com",
-     "kind": "service",
-     "note": "SharePoint / OneDrive"
-    },
-    {
-     "host": "teams.microsoft.com",
-     "kind": "service",
-     "note": "Teams"
-    },
-    {
-     "host": "*.teams.microsoft.com",
-     "kind": "service",
-     "note": "Teams media"
-    }
-   ],
-   "fetch": {
-    "format": "m365",
-    "url": "https://endpoints.office.com/endpoints/worldwide?clientrequestid=b10c5ed1-bad1-445f-a38f-8f3a2c24be62",
-    "label": "Microsoft 365 endpoints web service (worldwide)"
-   }
-  },
-  {
-   "name": "Cloudflare",
-   "slug": "cloudflare",
-   "category": "cloud",
-   "summary": "The anycast network behind Cloudflare's CDN, WARP and Workers.",
-   "domains": [
-    {
-     "host": "cloudflare.com",
-     "kind": "service",
-     "note": "Cloudflare site & dashboard"
-    },
-    {
-     "host": "*.cloudflare.com",
-     "kind": "service",
-     "note": "per-customer endpoints"
-    },
-    {
-     "host": "workers.dev",
-     "kind": "service",
-     "note": "Workers"
-    },
-    {
-     "host": "pages.dev",
-     "kind": "service",
-     "note": "Cloudflare Pages"
-    }
-   ],
-   "fetch": {
-    "format": "cf-api",
-    "url": "https://api.cloudflare.com/client/v4/ips",
-    "label": "Cloudflare official /client/v4/ips"
-   }
-  },
-  {
-   "name": "Telegram",
-   "slug": "telegram",
-   "category": "messaging",
-   "summary": "Official data-center ranges Telegram publishes for its Messenger backends and Bot API.",
-   "domains": [
-    {
-     "host": "telegram.org",
-     "kind": "service",
-     "note": "core services"
-    },
-    {
-     "host": "web.telegram.org",
-     "kind": "service",
-     "note": "Telegram Web"
-    },
-    {
-     "host": "core.telegram.org",
-     "kind": "service",
-     "note": "API docs & Bot API"
-    },
-    {
-     "host": "t.me",
-     "kind": "service",
-     "note": "short links"
-    }
-   ],
-   "fetch": {
-    "format": "telegram-txt",
-    "url": "https://core.telegram.org/resources/cidr.txt",
-    "label": "Telegram official cidr.txt"
-   }
-  },
-  {
-   "name": "GitHub",
-   "slug": "github",
-   "category": "dev",
-   "summary": "Official published ranges for GitHub: git, API, web, Pages, Actions and Packages.",
-   "domains": [
-    {
-     "host": "github.com",
-     "kind": "service",
-     "note": "main site"
-    },
-    {
-     "host": "api.github.com",
-     "kind": "service",
-     "note": "REST API"
-    },
-    {
-     "host": "*.githubusercontent.com",
-     "kind": "cdn",
-     "note": "avatars, raw, gists"
-    },
-    {
-     "host": "github.io",
-     "kind": "service",
-     "note": "GitHub Pages"
-    },
-    {
-     "host": "githubassets.com",
-     "kind": "cdn",
-     "note": "static assets"
-    },
-    {
-     "host": "codeload.github.com",
-     "kind": "service",
-     "note": "archive downloads"
-    }
-   ],
-   "fetch": {
-    "format": "gh-meta",
-    "url": "https://api.github.com/meta",
-    "label": "GitHub official meta endpoint"
-   }
-  },
-  {
-   "name": "OpenAI / ChatGPT",
-   "slug": "openai-chatgpt",
-   "category": "ai",
-   "summary": "Published egress ranges of ChatGPT app traffic and OpenAI's crawlers (GPTBot, OAI-SearchBot).",
-   "domains": [
-    {
-     "host": "openai.com",
-     "kind": "service",
-     "note": "main site & API docs"
-    },
-    {
-     "host": "chatgpt.com",
-     "kind": "service",
-     "note": "ChatGPT app"
-    },
-    {
-     "host": "api.openai.com",
-     "kind": "service",
-     "note": "OpenAI API"
-    },
-    {
-     "host": "oaistatic.com",
-     "kind": "cdn",
-     "note": "static assets"
-    },
-    {
-     "host": "oaiusercontent.com",
-     "kind": "cdn",
-     "note": "user content"
-    }
-   ],
-   "fetch": {
-    "format": "openai",
-    "url": "https://openai.com/chatgpt-user.json",
-    "label": "OpenAI published ranges",
-    "files": [
-     {
-      "url": "https://openai.com/chatgpt-user.json",
-      "label": "ChatGPT app (user-initiated)"
-     },
-     {
-      "url": "https://openai.com/gptbot.json",
-      "label": "GPTBot crawler"
-     },
-     {
-      "url": "https://openai.com/searchbot.json",
-      "label": "OAI-SearchBot crawler"
-     }
-    ]
-   }
-  },
-  {
-   "name": "Meta — Facebook, Instagram, WhatsApp",
-   "slug": "meta",
-   "category": "social",
-   "summary": "Ranges announced by Meta's own network (AS32934) — Facebook, Instagram, WhatsApp, Messenger.",
-   "domains": [
-    {
-     "host": "facebook.com",
-     "kind": "service",
-     "note": "Facebook"
-    },
-    {
-     "host": "*.facebook.com",
-     "kind": "service",
-     "note": "subservices"
-    },
-    {
-     "host": "instagram.com",
-     "kind": "service",
-     "note": "Instagram"
-    },
-    {
-     "host": "whatsapp.com",
-     "kind": "service",
-     "note": "WhatsApp"
-    },
-    {
-     "host": "*.whatsapp.com",
-     "kind": "service",
-     "note": "WhatsApp services"
-    },
-    {
-     "host": "wa.me",
-     "kind": "service",
-     "note": "WhatsApp short links"
-    },
-    {
-     "host": "*.fbcdn.net",
-     "kind": "cdn",
-     "note": "Facebook media CDN"
-    },
-    {
-     "host": "*.cdninstagram.com",
-     "kind": "cdn",
-     "note": "Instagram media CDN"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32934",
-    "label": "RIPEstat announced prefixes of AS32934",
-    "asn": "AS32934",
-    "org": "Meta Platforms, Inc."
-   }
-  },
-  {
-   "name": "X / Twitter",
-   "slug": "x-twitter",
-   "category": "social",
-   "summary": "Ranges announced by X Corp's network (AS13414).",
-   "domains": [
-    {
-     "host": "x.com",
-     "kind": "service",
-     "note": "X (Twitter)"
-    },
-    {
-     "host": "twitter.com",
-     "kind": "service",
-     "note": "legacy domain"
-    },
-    {
-     "host": "api.x.com",
-     "kind": "service",
-     "note": "X API"
-    },
-    {
-     "host": "*.twimg.com",
-     "kind": "cdn",
-     "note": "media CDN"
-    },
-    {
-     "host": "t.co",
-     "kind": "service",
-     "note": "short links"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS13414",
-    "label": "RIPEstat announced prefixes of AS13414",
-    "asn": "AS13414",
-    "org": "X Corp."
-   }
-  },
-  {
-   "name": "Netflix",
-   "slug": "netflix",
-   "category": "streaming",
-   "summary": "Netflix Open Connect (AS2906) — the dedicated CDN backbone that streams all Netflix content.",
-   "domains": [
-    {
-     "host": "netflix.com",
-     "kind": "service",
-     "note": "site & API"
-    },
-    {
-     "host": "*.netflix.com",
-     "kind": "service",
-     "note": "subservices"
-    },
-    {
-     "host": "*.nflxvideo.net",
-     "kind": "cdn",
-     "note": "Open Connect video streaming"
-    },
-    {
-     "host": "nflximg.net",
-     "kind": "cdn",
-     "note": "images"
-    },
-    {
-     "host": "*.nflxso.net",
-     "kind": "service",
-     "note": "sign-up & billing"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS2906",
-    "label": "RIPEstat announced prefixes of AS2906",
-    "asn": "AS2906",
-    "org": "Netflix, Inc."
-   }
-  },
-  {
-   "name": "Twitch",
-   "slug": "twitch",
-   "category": "streaming",
-   "summary": "Web, API and CDN domains. Twitch video delivery rides Amazon's network — see the amazon-aws entry.",
-   "domains": [
-    {
-     "host": "twitch.tv",
-     "kind": "service",
-     "note": "main site"
-    },
-    {
-     "host": "*.twitch.tv",
-     "kind": "service",
-     "note": "subservices"
-    },
-    {
-     "host": "twitchcdn.net",
-     "kind": "cdn",
-     "note": "media CDN"
-    },
-    {
-     "host": "jtvnw.net",
-     "kind": "cdn",
-     "note": "legacy media CDN"
-    }
-   ],
-   "fetch": null,
-   "status": "domains-only",
-   "fetch_note": "Twitch does not publish its own IP ranges. Video delivery runs on Amazon's infrastructure — the amazon-aws entry covers those ranges; the REST API and web sit behind standard clouds/CDNs."
-  },
-  {
-   "name": "Steam / Valve",
-   "slug": "steam-valve",
-   "category": "gaming",
-   "summary": "Valve's network (AS32590) and the Steam Datagram Relay. Per-game relay details live in GameNetDB.",
-   "domains": [
-    {
-     "host": "steampowered.com",
-     "kind": "service",
-     "note": "store, API, community"
-    },
-    {
-     "host": "steamcommunity.com",
-     "kind": "service",
-     "note": "community"
-    },
-    {
-     "host": "*.steamcontent.com",
-     "kind": "cdn",
-     "note": "content / download CDN"
-    },
-    {
-     "host": "steamstatic.com",
-     "kind": "cdn",
-     "note": "static assets"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS32590",
-    "label": "RIPEstat announced prefixes of AS32590",
-    "asn": "AS32590",
-    "org": "Valve Corporation",
-    "note": "For per-game relay POPs and ports see the GameNetDB section."
-   }
-  },
-  {
-   "name": "Discord",
-   "slug": "discord",
-   "category": "gaming",
-   "summary": "REST, gateway, CDN and voice domains. Discord publishes no official IP ranges — REST sits behind Cloudflare.",
-   "status": "domains-only",
-   "domains": [
-    {
-     "host": "discord.com",
-     "kind": "service",
-     "note": "main site & REST API"
-    },
-    {
-     "host": "gateway.discord.gg",
-     "kind": "service",
-     "note": "websocket gateway"
-    },
-    {
-     "host": "discord.gg",
-     "kind": "service",
-     "note": "invites"
-    },
-    {
-     "host": "discordapp.com",
-     "kind": "service",
-     "note": "legacy services"
-    },
-    {
-     "host": "cdn.discordapp.com",
-     "kind": "cdn",
-     "note": "attachments CDN"
-    },
-    {
-     "host": "*.discordapp.net",
-     "kind": "cdn",
-     "note": "voice media"
-    }
-   ],
-   "fetch": null,
-   "fetch_note": "No official public ranges exist. Community-documented server lists exist but change without notice."
-  },
-  {
-   "name": "Spotify",
-   "slug": "spotify",
-   "category": "streaming",
-   "summary": "Web, API and audio-CDN domains; Spotify publishes no IP ranges.",
-   "status": "domains-only",
-   "domains": [
-    {
-     "host": "spotify.com",
-     "kind": "service",
-     "note": "site & API"
-    },
-    {
-     "host": "*.spotify.com",
-     "kind": "service",
-     "note": "subservices"
-    },
-    {
-     "host": "scdn.co",
-     "kind": "cdn",
-     "note": "audio CDN"
-    },
-    {
-     "host": "*.scdn.co",
-     "kind": "cdn",
-     "note": "audio CDN hosts"
-    },
-    {
-     "host": "spotifycdn.com",
-     "kind": "cdn",
-     "note": "images"
-    }
-   ],
-   "fetch": null,
-   "fetch_note": "No official public ranges exist; audio delivery runs on Spotify's own and rented networks."
-  },
-  {
-   "name": "Wikimedia",
-   "slug": "wikimedia",
-   "category": "web",
-   "summary": "Wikipedia and sibling projects, served from Wikimedia's own network (AS14907).",
-   "domains": [
-    {
-     "host": "wikipedia.org",
-     "kind": "service",
-     "note": "Wikipedia"
-    },
-    {
-     "host": "*.wikipedia.org",
-     "kind": "service",
-     "note": "language editions"
-    },
-    {
-     "host": "wikimedia.org",
-     "kind": "service",
-     "note": "foundation services"
-    },
-    {
-     "host": "wiktionary.org",
-     "kind": "service",
-     "note": "Wiktionary"
-    },
-    {
-     "host": "wikidata.org",
-     "kind": "service",
-     "note": "Wikidata"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS14907",
-    "label": "RIPEstat announced prefixes of AS14907",
-    "asn": "AS14907",
-    "org": "Wikimedia Foundation Inc."
-   }
-  },
-  {
-   "name": "Apple",
-   "slug": "apple",
-   "category": "web",
-   "summary": "iCloud, App Store, iMessage and every other Apple service — plus all routes announced by Apple's own network (AS714).",
-   "domains": [
-    {
-     "host": "apple.com",
-     "kind": "service",
-     "note": "Apple core"
-    },
-    {
-     "host": "icloud.com",
-     "kind": "service",
-     "note": "iCloud"
-    },
-    {
-     "host": "apps.apple.com",
-     "kind": "service",
-     "note": "App Store"
-    },
-    {
-     "host": "cdn-apple.com",
-     "kind": "cdn",
-     "note": "Apple CDN"
-    },
-    {
-     "host": "me.com",
-     "kind": "service",
-     "note": "iCloud mail/legacy"
-    },
-    {
-     "host": "itunes.apple.com",
-     "kind": "service",
-     "note": "iTunes / media"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS714",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS714",
-    "label": "Apple-owned network (AS714)",
-    "org": "Apple Inc."
-   }
-  },
-  {
-   "name": "TikTok",
-   "slug": "tiktok",
-   "category": "social",
-   "summary": "ByteDance's short-video network — TikTok app, CDN and overseas delivery infrastructure.",
-   "domains": [
-    {
-     "host": "tiktok.com",
-     "kind": "service",
-     "note": "TikTok web/app"
-    },
-    {
-     "host": "*.tiktokcdn.com",
-     "kind": "cdn",
-     "note": "video/images CDN"
-    },
-    {
-     "host": "tiktokv.com",
-     "kind": "service",
-     "note": "app API endpoints"
-    },
-    {
-     "host": "byteoversea.com",
-     "kind": "service",
-     "note": "ByteDance overseas infra"
-    },
-    {
-     "host": "ibyteimg.com",
-     "kind": "cdn",
-     "note": "ByteDance images"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS396986",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS396986",
-    "label": "ByteDance / TikTok backbone",
-    "org": "ByteDance Inc."
-   }
-  },
-  {
-   "name": "Snapchat",
-   "slug": "snapchat",
-   "category": "social",
-   "summary": "Snap Inc.'s messaging and camera platform — app endpoints and media CDN.",
-   "domains": [
-    {
-     "host": "snapchat.com",
-     "kind": "service",
-     "note": "Snapchat web/app"
-    },
-    {
-     "host": "*.sc-cdn.net",
-     "kind": "cdn",
-     "note": "media CDN"
-    }
-   ]
-  },
-  {
-   "name": "Reddit",
-   "slug": "reddit",
-   "category": "social",
-   "summary": "The front page of the internet — Reddit app/web endpoints and static asset domains (hosted on AWS).",
-   "domains": [
-    {
-     "host": "reddit.com",
-     "kind": "service",
-     "note": "Reddit core"
-    },
-    {
-     "host": "redd.it",
-     "kind": "service",
-     "note": "short links"
-    },
-    {
-     "host": "redditstatic.com",
-     "kind": "cdn",
-     "note": "static assets"
-    },
-    {
-     "host": "redditmedia.com",
-     "kind": "cdn",
-     "note": "media"
-    },
-    {
-     "host": "redditinc.com",
-     "kind": "service",
-     "note": "corporate"
-    }
-   ]
-  },
-  {
-   "name": "LinkedIn",
-   "slug": "linkedin",
-   "category": "social",
-   "summary": "Microsoft's professional network — plus the routes LinkedIn announces through its own AS14413.",
-   "domains": [
-    {
-     "host": "linkedin.com",
-     "kind": "service",
-     "note": "LinkedIn core"
-    },
-    {
-     "host": "licdn.com",
-     "kind": "cdn",
-     "note": "static/media CDN"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS14413",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS14413",
-    "label": "LinkedIn-owned network",
-    "org": "LinkedIn Corporation"
-   }
-  },
-  {
-   "name": "Dropbox",
-   "slug": "dropbox",
-   "category": "web",
-   "summary": "File sync and sharing — content delivery domains plus Dropbox's own announced network (AS19679).",
-   "domains": [
-    {
-     "host": "dropbox.com",
-     "kind": "service",
-     "note": "Dropbox core"
-    },
-    {
-     "host": "dropboxusercontent.com",
-     "kind": "cdn",
-     "note": "file content delivery"
-    },
-    {
-     "host": "dropboxapi.com",
-     "kind": "service",
-     "note": "API"
-    },
-    {
-     "host": "dropboxstatic.com",
-     "kind": "cdn",
-     "note": "static assets"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS19679",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS19679",
-    "label": "Dropbox-owned network",
-    "org": "Dropbox, Inc."
-   }
-  },
-  {
-   "name": "Zoom",
-   "slug": "zoom",
-   "category": "web",
-   "summary": "Zoom meetings and webinars — client endpoints and the dedicated Zoom for Government domain.",
-   "domains": [
-    {
-     "host": "zoom.us",
-     "kind": "service",
-     "note": "Zoom meetings"
-    },
-    {
-     "host": "zoomgov.com",
-     "kind": "service",
-     "note": "Zoom for Government"
-    }
-   ]
-  },
-  {
-   "name": "Slack",
-   "slug": "slack",
-   "category": "web",
-   "summary": "Team chat and huddles — workspace endpoints and Slack's asset edge.",
-   "domains": [
-    {
-     "host": "slack.com",
-     "kind": "service",
-     "note": "Slack core/API"
-    },
-    {
-     "host": "slack-edge.com",
-     "kind": "cdn",
-     "note": "assets & files edge"
-    }
-   ]
-  },
-  {
-   "name": "Proton",
-   "slug": "proton",
-   "category": "web",
-   "summary": "Privacy suite from Switzerland — Proton Mail, Drive, VPN and Pass, on Proton's own Swiss network (AS62371).",
-   "domains": [
-    {
-     "host": "proton.me",
-     "kind": "service",
-     "note": "Proton Mail/Drive/Pass"
-    },
-    {
-     "host": "protonmail.com",
-     "kind": "service",
-     "note": "legacy mail domain"
-    },
-    {
-     "host": "protonvpn.com",
-     "kind": "service",
-     "note": "Proton VPN"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS62371",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS62371",
-    "label": "Proton-owned network (Switzerland)",
-    "org": "Proton AG"
-   }
-  },
-  {
-   "name": "Ubisoft",
-   "slug": "ubisoft",
-   "category": "gaming",
-   "summary": "Ubisoft Connect, storefront and online services for Rainbow Six, The Division, Assassin's Creed and friends.",
-   "domains": [
-    {
-     "host": "ubisoft.com",
-     "kind": "service",
-     "note": "Ubisoft core"
-    },
-    {
-     "host": "ubi.com",
-     "kind": "service",
-     "note": "short domain / connect"
-    }
-   ]
-  },
-  {
-   "name": "EA (Electronic Arts)",
-   "slug": "ea",
-   "category": "gaming",
-   "summary": "EA app (ex-Origin), EA Play and the online backends behind EA SPORTS FC and friends.",
-   "domains": [
-    {
-     "host": "ea.com",
-     "kind": "service",
-     "note": "EA core"
-    },
-    {
-     "host": "origin.com",
-     "kind": "service",
-     "note": "EA app / store"
-    }
-   ]
-  },
-  {
-   "name": "Epic Games",
-   "slug": "epic-games",
-   "category": "gaming",
-   "summary": "Epic Games Store, Fortnite services, Unreal Engine — account, commerce and delivery domains.",
-   "domains": [
-    {
-     "host": "epicgames.com",
-     "kind": "service",
-     "note": "store & accounts"
-    },
-    {
-     "host": "epicgames.dev",
-     "kind": "service",
-     "note": "auth/OIDC & game services"
-    },
-    {
-     "host": "unrealengine.com",
-     "kind": "service",
-     "note": "Unreal Engine"
-    }
-   ]
-  },
-  {
-   "name": "Riot Games",
-   "slug": "riot-games",
-   "category": "gaming",
-   "summary": "The League of Legends / VALORANT company — client, accounts and the Riot backbone (AS6507).",
-   "domains": [
-    {
-     "host": "riotgames.com",
-     "kind": "service",
-     "note": "Riot client & accounts"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS6507",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS6507",
-    "label": "Riot Games backbone",
-    "org": "Riot Games, Inc."
-   }
-  },
-  {
-   "name": "Blizzard Entertainment",
-   "slug": "blizzard",
-   "category": "gaming",
-   "summary": "Battle.net services plus the whole Blizzard network (AS57976) — WoW, Diablo, Overwatch, StarCraft.",
-   "domains": [
-    {
-     "host": "battle.net",
-     "kind": "service",
-     "note": "Battle.net client/shop"
-    },
-    {
-     "host": "blizzard.com",
-     "kind": "service",
-     "note": "Blizzard core"
-    }
-   ],
-   "fetch": {
-    "format": "asn",
-    "asn": "AS57976",
-    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS57976",
-    "label": "Blizzard-owned network",
-    "org": "Blizzard Entertainment, Inc."
-   }
-  },
-  {
-   "name": "Rockstar Games",
-   "slug": "rockstar-games",
-   "category": "gaming",
-   "summary": "Social Club, GTA Online services and the Rockstar launcher ecosystem.",
-   "domains": [
-    {
-     "host": "rockstargames.com",
-     "kind": "service",
-     "note": "Rockstar core / Social Club"
-    }
-   ]
-  },
-  {
-   "name": "Mojang / Minecraft",
-   "slug": "mojang-minecraft",
-   "category": "gaming",
-   "summary": "Minecraft session, authentication and services domains — gameplay servers themselves are community-hosted.",
-   "domains": [
-    {
-     "host": "minecraft.net",
-     "kind": "service",
-     "note": "Minecraft site & services"
-    },
-    {
-     "host": "minecraftservices.com",
-     "kind": "service",
-     "note": "session/auth API"
-    },
-    {
-     "host": "mojang.com",
-     "kind": "service",
-     "note": "Mojang accounts"
-    }
-   ]
-  },
-  {
-   "name": "Nintendo",
-   "slug": "nintendo",
-   "category": "gaming",
-   "summary": "Nintendo eShop, accounts and online play endpoints for Switch.",
-   "domains": [
-    {
-     "host": "nintendo.com",
-     "kind": "service",
-     "note": "Nintendo core"
-    },
-    {
-     "host": "nintendo.net",
-     "kind": "cdn",
-     "note": "CDN / downloads"
-    }
-   ]
-  },
-  {
-   "name": "PlayStation",
-   "slug": "playstation",
-   "category": "gaming",
-   "summary": "PSN accounts, store and online play — Sony's PlayStation Network domains.",
-   "domains": [
-    {
-     "host": "playstation.com",
-     "kind": "service",
-     "note": "PlayStation core"
-    },
-    {
-     "host": "playstation.net",
-     "kind": "service",
-     "note": "PSN auth/multiplayer/CDN"
-    }
-   ]
-  },
-  {
-   "name": "Xbox",
-   "slug": "xbox",
-   "category": "gaming",
-   "summary": "Xbox Live, Game Pass and the Microsoft gaming storefront.",
-   "domains": [
-    {
-     "host": "xbox.com",
-     "kind": "service",
-     "note": "Xbox core"
-    },
-    {
-     "host": "xboxlive.com",
-     "kind": "service",
-     "note": "Xbox Live services"
-    }
-   ]
-  },
-  {
-   "name": "Unity",
-   "slug": "unity",
-   "category": "gaming",
-   "summary": "Unity gaming services — engine, ads and multiplayer backends used by thousands of mobile games.",
-   "domains": [
-    {
-     "host": "unity.com",
-     "kind": "service",
-     "note": "Unity core"
-    },
-    {
-     "host": "unity3d.com",
-     "kind": "service",
-     "note": "engine & downloads"
-    }
-   ]
-  },
-  {
-   "name": "Nexus Mods",
-   "slug": "nexus-mods",
-   "category": "gaming",
-   "summary": "The biggest PC game mod library — site, API and mod download endpoints.",
-   "domains": [
-    {
-     "host": "nexusmods.com",
-     "kind": "service",
-     "note": "Nexus Mods core"
-    }
-   ]
-  },
-  {
-   "name": "Anthropic / Claude",
-   "slug": "anthropic-claude",
-   "category": "ai",
-   "summary": "Claude assistant and the Anthropic API.",
-   "domains": [
-    {
-     "host": "claude.ai",
-     "kind": "service",
-     "note": "Claude assistant"
-    },
-    {
-     "host": "anthropic.com",
-     "kind": "service",
-     "note": "Anthropic / API"
-    }
-   ]
-  },
-  {
-   "name": "Perplexity",
-   "slug": "perplexity",
-   "category": "ai",
-   "summary": "The AI answer engine — app, API and image delivery.",
-   "domains": [
-    {
-     "host": "perplexity.ai",
-     "kind": "service",
-     "note": "Perplexity app/API"
-    }
-   ]
-  },
-  {
-   "name": "Hugging Face",
-   "slug": "hugging-face",
-   "category": "ai",
-   "summary": "The AI model hub — model hosting, datasets and the inference API.",
-   "domains": [
-    {
-     "host": "huggingface.co",
-     "kind": "service",
-     "note": "Hub & Spaces"
-    },
-    {
-     "host": "hf.co",
-     "kind": "service",
-     "note": "short links / CDN"
-    }
-   ]
-  },
-  {
-   "name": "GitLab",
-   "slug": "gitlab",
-   "category": "dev",
-   "summary": "The DevOps platform — SaaS endpoints and static asset domains.",
-   "domains": [
-    {
-     "host": "gitlab.com",
-     "kind": "service",
-     "note": "GitLab SaaS"
-    },
-    {
-     "host": "gitlab-static.net",
-     "kind": "cdn",
-     "note": "static assets"
-    }
-   ]
-  },
-  {
-   "name": "Docker",
-   "slug": "docker",
-   "category": "dev",
-   "summary": "Docker Hub registry and Docker Desktop services.",
-   "domains": [
-    {
-     "host": "docker.com",
-     "kind": "service",
-     "note": "Docker core"
-    },
-    {
-     "host": "docker.io",
-     "kind": "service",
-     "note": "Hub registry"
-    }
-   ]
-  },
-  {
-   "name": "Stack Overflow / Stack Exchange",
-   "slug": "stack-overflow",
-   "category": "dev",
-   "summary": "Q&A network — Stack Overflow, the Stack Exchange sites and their asset domains.",
-   "domains": [
-    {
-     "host": "stackoverflow.com",
-     "kind": "service",
-     "note": "Stack Overflow"
-    },
-    {
-     "host": "stackexchange.com",
-     "kind": "service",
-     "note": "Stack Exchange network"
-    },
-    {
-     "host": "sstatic.net",
-     "kind": "cdn",
-     "note": "static assets"
-    }
-   ]
-  },
-  {
-   "name": "Kick",
-   "slug": "kick",
-   "category": "streaming",
-   "summary": "The live-streaming platform — app, API and video delivery.",
-   "domains": [
-    {
-     "host": "kick.com",
-     "kind": "service",
-     "note": "Kick core/stream"
-    }
-   ]
-  },
-  {
-   "name": "DuckDuckGo",
-   "slug": "duckduckgo",
-   "category": "web",
-   "summary": "The privacy search engine — search endpoints and static assets.",
-   "domains": [
-    {
-     "host": "duckduckgo.com",
-     "kind": "service",
-     "note": "search"
-    },
-    {
-     "host": "duck.co",
-     "kind": "service",
-     "note": "short domain / assets"
-    }
-   ]
-  },
-  {
-   "name": "Yahoo",
-   "slug": "yahoo",
-   "category": "web",
-   "summary": "Yahoo portal, Mail and Fantasy — plus the yimg.com asset network.",
-   "domains": [
-    {
-     "host": "yahoo.com",
-     "kind": "service",
-     "note": "Yahoo portal & mail"
-    },
-    {
-     "host": "yimg.com",
-     "kind": "cdn",
-     "note": "static assets"
-    }
-   ]
-  },
-  {
-   "name": "MEGA",
-   "slug": "mega",
-   "category": "web",
-   "summary": "End-to-end encrypted cloud storage — web/app endpoints and file delivery.",
-   "domains": [
-    {
-     "host": "mega.nz",
-     "kind": "service",
-     "note": "MEGA core"
-    },
-    {
-     "host": "mega.io",
-     "kind": "service",
-     "note": "corporate / apps"
-    }
-   ]
-  },
-  {
-   "name": "Duolingo",
-   "slug": "duolingo",
-   "category": "web",
-   "summary": "Language learning — app/web endpoints (hosted on public cloud).",
-   "domains": [
-    {
-     "host": "duolingo.com",
-     "kind": "service",
-     "note": "Duolingo app/web"
-    }
-   ]
-  },
-  {
-   "name": "Shahid",
-   "slug": "shahid",
-   "category": "streaming",
-   "summary": "MBC's streaming platform — the biggest Arabic VOD service, widely watched in the region.",
-   "domains": [
-    {
-     "host": "shahid.net",
-     "kind": "service",
-     "note": "Shahid core"
-    },
-    {
-     "host": "shahid.mbc.net",
-     "kind": "service",
-     "note": "MBC portal"
-    }
-   ]
-  },
-  {
-   "name": "IMO",
-   "slug": "imo",
-   "category": "messaging",
-   "summary": "The light video-call & chat app hugely popular in Iran and the region.",
-   "domains": [
-    {
-     "host": "imo.im",
-     "kind": "service",
-     "note": "IMO core/API"
-    }
-   ]
-  },
-  {
-   "name": "Viber",
-   "slug": "viber",
-   "category": "messaging",
-   "summary": "Rakuten's messenger — chat, calls and the Viber Out calling service.",
-   "domains": [
-    {
-     "host": "viber.com",
-     "kind": "service",
-     "note": "Viber core/API"
-    }
-   ]
-  },
-  {
-   "name": "Aparat",
-   "slug": "aparat",
-   "category": "iran",
-   "summary": "Iran's main video-sharing platform (آپارات) — site and its video delivery network.",
-   "domains": [
-    {
-     "host": "aparat.com",
-     "kind": "service",
-     "note": "Aparat core"
-    },
-    {
-     "host": "*.aparat.host",
-     "kind": "cdn",
-     "note": "video delivery"
-    }
-   ]
-  },
-  {
-   "name": "Filimo",
-   "slug": "filimo",
-   "category": "iran",
-   "summary": "Iranian movie & series streaming (فیلیمو) from the Aparat team.",
-   "domains": [
-    {
-     "host": "filimo.com",
-     "kind": "service",
-     "note": "Filimo core"
-    }
-   ]
-  },
-  {
-   "name": "Digikala",
-   "slug": "digikala",
-   "category": "iran",
-   "summary": "Iran's biggest online store (دیجی‌کالا) — site, app and API endpoints.",
-   "domains": [
-    {
-     "host": "digikala.com",
-     "kind": "service",
-     "note": "Digikala core/API"
-    }
-   ]
-  },
-  {
-   "name": "Cafe Bazaar",
-   "slug": "cafe-bazaar",
-   "category": "iran",
-   "summary": "Iran's Android app store (کافه‌بازار) — app distribution and developer services.",
-   "domains": [
-    {
-     "host": "cafebazaar.ir",
-     "kind": "service",
-     "note": "Bazaar store & API"
-    }
-   ]
-  },
-  {
-   "name": "Snapp",
-   "slug": "snapp",
-   "category": "iran",
-   "summary": "Iran's leading ride-hailing super-app (اسنپ) — app APIs and mapping services.",
-   "domains": [
-    {
-     "host": "snapp.ir",
-     "kind": "service",
-     "note": "Snapp core/API"
-    }
-   ]
-  },
-  {
-   "name": "Divar",
-   "slug": "divar",
-   "category": "iran",
-   "summary": "Iran's classifieds marketplace (دیوار).",
-   "domains": [
-    {
-     "host": "divar.ir",
-     "kind": "service",
-     "note": "Divar core/API"
-    }
-   ]
-  },
-  {
-   "name": "Bale",
-   "slug": "bale",
-   "category": "iran",
-   "summary": "The Iranian national messenger (بله) — chat, payments and bot platform.",
-   "domains": [
-    {
-     "host": "bale.ai",
-     "kind": "service",
-     "note": "Bale core/API"
-    }
-   ]
-  },
-  {
-   "name": "Eitaa",
-   "slug": "eitaa",
-   "category": "iran",
-   "summary": "Iranian messenger (ایتا) — channels, chat and media.",
-   "domains": [
-    {
-     "host": "eitaa.com",
-     "kind": "service",
-     "note": "Eitaa core/API"
-    }
-   ]
-  }
- ]
+  ]
 }

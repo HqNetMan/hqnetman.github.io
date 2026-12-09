@@ -118,7 +118,8 @@ function matches(g) {
   if (STATE.genre && !(g.genres || []).includes(STATE.genre)) return false;
   if (STATE.status && g.status !== STATE.status) return false;
   if (!q) return true;
-  const hay = norm([g.name, ...(g.aliases || []), g.slug, g.steam_appid || "", g.rawg_id || ""].join(" "));
+  const hay = norm([g.name, ...(g.aliases || []), g.slug, g.steam_appid || "", g.rawg_id || "",
+    ...Object.entries(g.package_name || {}).flat()].join(" "));
   return q.split(" ").every((tok) => hay.includes(tok));
 }
 
@@ -253,6 +254,23 @@ function domKind(kind) {
   return kind === "cdn" ? t("dom_cdn") : kind === "community" ? t("dom_community") : t("dom_service");
 }
 
+const PKG_ICONS = {
+  android: "fa-brands fa-android", ios: "fa-brands fa-apple", macos: "fa-brands fa-apple",
+  windows: "fa-brands fa-windows", web: "fa-solid fa-globe",
+};
+
+function packageChips(g) {
+  const entries = Object.entries(g.package_name || {});
+  if (!entries.length) return "";
+  return `<section class="block">
+    <h3><i class="fa-solid fa-box" aria-hidden="true"></i>${t("blk_pack_t")} <span class="n">${entries.length}</span></h3>
+    <p class="sub">${t("blk_pack_sub")}</p>
+    <div class="domain-chips">${entries.map(([p, v]) =>
+      `<span class="domain-chip"><i class="${PKG_ICONS[p] || "fa-solid fa-cube"}" aria-hidden="true"></i>${esc(v)}${copyBtn(v, "copy")}<span class="k">${esc(p)}</span></span>`
+    ).join("")}</div>
+  </section>`;
+}
+
 function detailHTML(g) {
   const sv = g.servers || {};
   const st = statusInfo(sv.status);
@@ -314,6 +332,8 @@ function detailHTML(g) {
       </div>
     </div>
     ${g.description ? `<p class="desc">${esc(g.description)}</p>` : ""}
+
+    ${packageChips(g)}
 
     <section class="block">
       <h3><i class="fa-solid fa-network-wired" aria-hidden="true"></i>${t("blk_net_t")} <span class="n">${t("blk_net_n", { n: (sv.networks || []).length })}</span></h3>

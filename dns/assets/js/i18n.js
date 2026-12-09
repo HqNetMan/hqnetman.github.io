@@ -29,7 +29,7 @@ const I18N = (() => {
       stat_encrypted: "DoH / DoT endpoints",
       stat_updated: "Updated {d}",
 
-      feat1_t: "Global and Iranian, side by side",
+      feat1_t: "One global directory of DNS servers",
       feat1_d: "Cloudflare and Quad9 next to Shecan, Radar and 403 — with honest notes about who operates what and what it is good for.",
       feat2_t: "Plain and encrypted endpoints",
       feat2_d: "Every resolver lists its IPv4/IPv6 addresses plus its DoH and DoT endpoints — everything you need to configure any device.",
@@ -143,7 +143,7 @@ const I18N = (() => {
       stat_encrypted: "اندپوینت DoH / DoT",
       stat_updated: "به‌روزرسانی: {d}",
 
-      feat1_t: "خارجی و ایرانی، کنار هم",
+      feat1_t: "یک فهرست جهانی از سرورهای DNS",
       feat1_d: "Cloudflare و Quad9 در کنار شکن، رادار و ۴۰۳ — با یادداشت‌های صادقانه دربارهٔ اپراتور هر سرویس و کاربرد درستش.",
       feat2_t: "اندپوینت ساده و رمزنگاری‌شده",
       feat2_d: "برای هر DNS، نشانی‌های IPv4/IPv6 و اندپوینت‌های DoH و DoT هر دو فهرست شده‌اند — هر چیزی که برای تنظیم هر دستگاهی لازم دارید.",
@@ -257,7 +257,7 @@ const I18N = (() => {
       stat_encrypted: "نقطة DoH / DoT",
       stat_updated: "آخر تحديث: {d}",
 
-      feat1_t: "العالمية والإيرانية جنباً إلى جنب",
+      feat1_t: "دليل عالمي واحد لخوادم DNS",
       feat1_d: "Cloudflare وQuad9 بجانب Shecan وRadar و403 — مع ملاحظات صادقة عن مشغّل كل خدمة واستخدامها الصحيح.",
       feat2_t: "نقاط عادية ومشفّرة",
       feat2_d: "يسرد كل خادم عناوينه IPv4/IPv6 مع نقاط DoH وDoT — كل ما تحتاجه لضبط أي جهاز.",

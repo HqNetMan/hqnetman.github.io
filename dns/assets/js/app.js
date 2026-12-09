@@ -68,7 +68,10 @@ async function loadIndex() {
 }
 
 function tagLabel(tag) {
-  return t(`tag_${tag}`) !== `tag_${tag}` ? t(`tag_${tag}`) : tag;
+  // tags use hyphens ("no-logging") but i18n keys use underscores ("tag_no_logging")
+  const key = `tag_${String(tag).replace(/-/g, "_")}`;
+  const label = t(key);
+  return label && label !== key ? label : esc(tag);
 }
 
 function regionLabel(region) {

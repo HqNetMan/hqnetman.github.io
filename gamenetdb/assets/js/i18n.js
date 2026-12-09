@@ -69,6 +69,8 @@ const I18N = (() => {
       kind_partner: "Partner",
 
       crumb_home: "Home",
+      blk_pack_t: "Package name",
+      blk_pack_sub: "The app identifier for firewall, DPI and monitoring tools — Android package id, Windows process name, or the web hostname.",
       blk_net_t: "Networks & CIDR ranges",
       blk_net_n: "{n} networks",
       ports_prefix: "Relay ports:",
@@ -179,6 +181,8 @@ const I18N = (() => {
       kind_partner: "همکار",
 
       crumb_home: "خانه",
+      blk_pack_t: "نام پکیج",
+      blk_pack_sub: "شناسهٔ برنامه برای ابزارهای فایروال، DPI و مانیتورینگ — نام پکیج اندروید، نام پروسهٔ ویندوز یا دامنهٔ نسخهٔ وب.",
       blk_net_t: "شبکه‌ها و بازه‌های CIDR",
       blk_net_n: "{n} شبکه",
       ports_prefix: "پورت‌های رله:",
@@ -289,6 +293,8 @@ const I18N = (() => {
       kind_partner: "شريك",
 
       crumb_home: "الرئيسية",
+      blk_pack_t: "اسم الحزمة",
+      blk_pack_sub: "معرّف التطبيق لأدوات الجدار الناري وDPI والمراقبة — اسم حزمة أندرويد أو اسم العملية في ويندوز أو نطاق نسخة الويب.",
       blk_net_t: "الشبكات ونطاقات CIDR",
       blk_net_n: "{n} شبكات",
       ports_prefix: "منافذ المُرحّلات:",

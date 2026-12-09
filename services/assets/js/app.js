@@ -1,7 +1,7 @@
 /* ServiceNetDB SPA — vanilla JS, hash routing, no build step. */
 "use strict";
 
-const STATE = { q: "", cat: null, sort: "name" };
+const STATE = { q: "", cat: null, country: null, sort: "name" };
 const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
@@ -71,8 +71,9 @@ async function loadIndex() {
 function matches(s) {
   const q = norm(STATE.q);
   if (STATE.cat && s.category !== STATE.cat) return false;
+  if (STATE.country && (s.country || "global") !== STATE.country) return false;
   if (!q) return true;
-  const hay = norm([s.name, s.slug, s.summary, ...(s.domains || [])].join(" "));
+  const hay = norm([s.name, s.slug, s.summary, s.country || "", ...(s.domains || [])].join(" "));
   return q.split(" ").every((tok) => hay.includes(tok));
 }
 
@@ -106,6 +107,11 @@ function featureCards() {
     </div>`).join("");
 }
 
+function countryLabel(cc) {
+  const k = `country_${cc}`;
+  return t(k) !== k && t(k) !== "" ? t(k) : String(cc || "").toUpperCase();
+}
+
 function cardHTML(s) {
   const st = statusInfo(s.status);
   const letter = esc((s.name || "?")[0]);
@@ -120,6 +126,7 @@ function cardHTML(s) {
         <span class="pill">${s.cidr_count} CIDR</span>
         <span class="pill">${s.domain_count} dom</span>
         <span>${t(`cat_${s.category}`) || esc(s.category)}</span>
+        <span class="country-chip">${esc(countryLabel(s.country || "global"))}</span>
       </div>
     </div>
   </article>`;
@@ -128,6 +135,7 @@ function cardHTML(s) {
 function renderHome() {
   const list = sortSvcs(INDEX.services.filter(matches));
   const cats = [...new Set(INDEX.services.map((s) => s.category))];
+  const countries = [...new Set(INDEX.services.map((s) => s.country || "global"))].sort();
   const st = INDEX.stats || {};
   const gen = INDEX.generated_at;
 
@@ -158,6 +166,8 @@ function renderHome() {
       <button class="chip ${!STATE.cat ? "on" : ""}" data-cat="">${t("filter_all")}</button>
       ${cats.map((c) => `<button class="chip ${STATE.cat === c ? "on" : ""}" data-cat="${esc(c)}">${t(`cat_${c}`) || esc(c)}</button>`).join("")}
       <span class="chip-sep"></span>
+      ${countries.map((c) => `<button class="chip ${STATE.country === c ? "on" : ""}" data-country="${esc(c)}">${esc(countryLabel(c))}</button>`).join("")}
+      <span class="chip-sep"></span>
       <select class="sortsel" id="sortsel" aria-label="${t("sort_name")}">
         <option value="name" ${STATE.sort === "name" ? "selected" : ""}>${t("sort_name")}</option>
         <option value="cidrs" ${STATE.sort === "cidrs" ? "selected" : ""}>${t("sort_cidrs")}</option>
@@ -175,6 +185,8 @@ function renderHome() {
 function bindHomeEvents() {
   $app.querySelectorAll(".chip[data-cat]").forEach((b) =>
     b.addEventListener("click", () => { STATE.cat = b.dataset.cat || null; renderHome(); }));
+  $app.querySelectorAll(".chip[data-country]").forEach((b) =>
+    b.addEventListener("click", () => { STATE.country = b.dataset.country || null; renderHome(); }));
   const sel = document.getElementById("sortsel");
   sel?.addEventListener("change", () => { STATE.sort = sel.value; renderHome(); });
   $app.querySelectorAll(".svc-card").forEach((c) => {
@@ -235,6 +247,7 @@ function detailHTML(s) {
           <div class="idline">
             <span class="status-pill ${esc(s.status)}"><span class="dot ${st.dot}"></span>${st.label}</span>
             <span class="cat-chip" style="--svc:${color}">${t(`cat_${s.category}`) || esc(s.category)}</span>
+            <span class="id-chip">${t("country_prefix")} <b>${esc(countryLabel(s.country || "global"))}</b></span>
             <span class="id-chip">${s.cidr_count ?? s.counts?.cidr_count ?? 0} CIDR</span>
             <span class="id-chip">${s.domain_count ?? s.counts?.domain_count ?? 0} ${t("stat_domains")}</span>
           </div>
