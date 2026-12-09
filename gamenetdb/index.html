@@ -6,9 +6,7 @@
   <title>GameNetDB — game server domains & CIDR ranges, by HqNetMan</title>
   <meta name="description" content="Free open database of online games and the server networks they use: domains, CIDR ranges and POP relays. Copy them into your firewall, QoS or monitoring — by HqNetMan." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A100E'/%3E%3Ccircle cx='16' cy='20' r='3.2' fill='%233AE8AC'/%3E%3Cpath d='M8 14a11 11 0 0 1 16 0' stroke='%233AE8AC' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11.5 17.5a6.5 6.5 0 0 1 9 0' stroke='%23FFB454' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css" />
   <link rel="stylesheet" href="../assets/theme.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="stylesheet" href="../assets/hq-submit.css" />
@@ -18,32 +16,32 @@
   <div class="bg-grid" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="#/" aria-label="GameNetDB — home">
-      <svg class="brand-logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+    <div class="brand">
+      <a class="brand-logo" href="#/" aria-label="GameNetDB — home"><svg class="brand-logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
         <rect width="32" height="32" rx="8" fill="var(--surface-2)"/>
         <circle cx="16" cy="20" r="3.2" fill="var(--mint)"/>
         <path d="M8 14a11 11 0 0 1 16 0" stroke="var(--mint)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <path d="M11.5 17.5a6.5 6.5 0 0 1 9 0" stroke="var(--amber)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      </svg>
+      </svg></a>
       <span class="brand-stack">
-        <span class="brand-name">GameNet<b>DB</b></span>
+        <a class="brand-name" href="#/">GameNet<b>DB</b></a>
         <a class="brand-sub" href="../" title="HqNetMan" data-i18n="brand_sub">HqNetMan project</a>
       </span>
-    </a>
+    </div>
 
     <div class="search-wrap">
-      <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <i class="fa-solid fa-magnifying-glass ico" aria-hidden="true"></i>
       <input id="search" type="search" placeholder="Search game, alias or AppID…" data-i18n-ph="search_ph" autocomplete="off" aria-label="Search games" />
       <kbd aria-hidden="true">/</kbd>
     </div>
 
     <nav class="topnav" aria-label="Main">
-      <a href="../services/" data-i18n="nav_services">Services</a>
-      <a href="../dns/" data-i18n="nav_dns">DNS</a>
-      <a href="../blocks/" data-i18n="nav_blocks">Country blocks</a>
-      <a href="#/about" data-i18n="nav_about">About</a>
+      <a href="../services/"><i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="nav_services">Services</span></a>
+      <a href="../dns/"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span data-i18n="nav_dns">DNS</span></a>
+      <a href="../blocks/"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-i18n="nav_blocks">Country blocks</span></a>
+      <a href="#/about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span data-i18n="nav_about">About</span></a>
       <button type="button" class="btn-contribute" id="btn-contribute">
-        <svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span data-i18n="btn_contribute">Contribute</span>
       </button>
       <div class="lang-sw" role="group" aria-label="Language">
@@ -54,7 +52,7 @@
     </nav>
 
     <button type="button" class="nav-burger" aria-expanded="false" aria-label="Menu">
-      <span></span><span></span><span></span>
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
   </header>
 
@@ -64,8 +62,18 @@
 
   <footer class="footer">
     <div class="container footer-in">
+      <div>
       <div class="foot-note" data-i18n="ftr_made">GameNetDB — an HqNetMan project. More network tools are coming.</div>
       <div class="foot-note" data-i18n="ftr_data">Game data from RAWG.io · metadata from Steam · relays from Valve · CIDRs from RIPEstat & AWS · domains from BNETDocs</div>
+      </div>
+      <div class="foot-links">
+        <a href="../"><i class="fa-solid fa-house" aria-hidden="true"></i>HqNetMan</a>
+        <a href="../gamenetdb/"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Games</a>
+        <a href="../services/"><i class="fa-solid fa-globe" aria-hidden="true"></i>Services</a>
+        <a href="../dns/"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>DNS</a>
+        <a href="../blocks/"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>IP blocks</a>
+        <a href="https://github.com/HqNetMan/hqnetman.github.io" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub</a>
+      </div>
     </div>
   </footer>
 

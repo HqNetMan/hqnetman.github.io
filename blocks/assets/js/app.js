@@ -25,7 +25,7 @@ async function jget(url) {
 let toastTimer;
 function toast(msg) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
+  el.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i><span>${esc(msg)}</span>`;
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
@@ -47,8 +47,8 @@ async function copyText(text, btn) {
   }
 }
 
-const COPY_SVG = `<svg class="ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-const PENCIL_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 3 3" stroke="currentColor" stroke-width="1.8"/></svg>`;
+const COPY_SVG = `<i class="fa-regular fa-copy ico-copy" aria-hidden="true"></i>`;
+const PENCIL_SVG = `<i class="fa-solid fa-pen ico-pen" aria-hidden="true"></i>`;
 
 /* ---------------- data ---------------- */
 let INDEX = null;
@@ -73,20 +73,12 @@ function sortList(list) {
 }
 
 /* ---------------- home ---------------- */
-const FEAT_SVGS = {
-  1: '<circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.5"/><path d="m19 19-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  2: '<path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  3: '<rect x="7" y="7" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  4: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.8 2.6 2.8 14.4 0 17M12 3.5c-2.8 2.6-2.8 14.4 0 17" fill="none" stroke="currentColor" stroke-width="1.3"/>',
-  5: '<path d="M12 8v5m0 3.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/>',
-};
+const FEAT_ICONS = { 1: "fa-magnifying-glass-plus", 2: "fa-list-ul", 3: "fa-clone", 4: "fa-earth-americas", 5: "fa-circle-exclamation" };
 
 function featureCards() {
   return [1, 2, 3, 4, 5].map((i) => `
     <div class="feat-card">
-      <div class="feat-ico f${i}">
-        <svg viewBox="0 0 24 24" aria-hidden="true">${FEAT_SVGS[i]}</svg>
-      </div>
+      <div class="feat-ico f${i}"><i class="fa-solid ${FEAT_ICONS[i]}" aria-hidden="true"></i></div>
       <h4>${t(`feat${i}_t`)}</h4>
       <p>${t(`feat${i}_d`)}</p>
     </div>`).join("");
@@ -117,23 +109,17 @@ function renderHome() {
       <h1>${t("hero_html")}</h1>
       <p class="lead">${t("hero_lead")}</p>
       <div class="stats-row">
-        <span class="stat-chip"><span class="num">${INDEX.countries.length.toLocaleString("en")}</span><span class="lbl">${t("stat_countries")}</span></span>
-        <span class="stat-chip"><span class="num">${tot4.toLocaleString("en")}</span><span class="lbl">${t("stat_cidr4")}</span></span>
-        <span class="stat-chip"><span class="num">${tot6.toLocaleString("en")}</span><span class="lbl">${t("stat_cidr6")}</span></span>
-        ${INDEX.generated_at ? `<span class="stat-chip updated"><span class="num">${t("stat_updated", { d: fdate(INDEX.generated_at) })}</span></span>` : ""}
+        <span class="stat-chip"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i><span class="num">${INDEX.countries.length.toLocaleString("en")}</span><span class="lbl">${t("stat_countries")}</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span class="num">${tot4.toLocaleString("en")}</span><span class="lbl">${t("stat_cidr4")}</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-globe" aria-hidden="true"></i><span class="num">${tot6.toLocaleString("en")}</span><span class="lbl">${t("stat_cidr6")}</span></span>
+        ${INDEX.generated_at ? `<span class="stat-chip updated"><i class="fa-solid fa-clock" aria-hidden="true"></i><span class="num">${t("stat_updated", { d: fdate(INDEX.generated_at) })}</span></span>` : ""}
       </div>
     </div>
 
     <div class="feat-grid">${featureCards()}</div>
 
     <div class="mission">
-      <div class="mission-badge">
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="var(--surface-2)"/>
-          <circle cx="16" cy="16" r="9" fill="none" stroke="var(--mint)" stroke-width="1.8"/>
-          <path d="M7 16h18M16 7c3.5 4 3.5 14 0 18M16 7c-3.5 4-3.5 14 0 18" stroke="var(--mint)" stroke-width="1.3" fill="none"/>
-        </svg>
-      </div>
+      <div class="mission-badge"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></div>
       <div>
         <b>${t("mission_t")}</b>
         <p>${t("mission_d")} <a href="../" title="${t("mission_link")}">${t("mission_link")}</a></p>
@@ -149,7 +135,7 @@ function renderHome() {
     </div>
     <div class="result-line">${t("results_n", { n: list.length })}</div>
     <div class="cc-grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big">🌍</div>${t("empty_q")}</div>`}
+      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></div>${t("empty_q")}</div>`}
     </div>`;
 
   $app.querySelectorAll(".cc-card").forEach((c) => {
@@ -176,15 +162,15 @@ function detailHTML(c) {
       <td><code>${f.file}</code><div class="size">${fmtBytes(c.files[f.key] || 0)}</div></td>
       <td class="fmt-desc">${t(f.desc)}</td>
       <td>
-        <a class="dl" href="data/countries/${esc(c.cc)}/${f.file}" download="${esc(c.cc)}-${f.file}">⬇ ${t("fmt_download")}</a>
-        ${(f.key === "ipv4_txt" && c.counts.ipv4 <= COPY_LIMIT) ? `<button class="dl copy-file" data-cc="${esc(c.cc)}" data-file="ipv4.txt">⧉ ${t("fmt_copy")}</button>` : ""}
+        <a class="dl" href="data/countries/${esc(c.cc)}/${f.file}" download="${esc(c.cc)}-${f.file}"><i class="fa-solid fa-download" aria-hidden="true"></i> ${t("fmt_download")}</a>
+        ${(f.key === "ipv4_txt" && c.counts.ipv4 <= COPY_LIMIT) ? `<button class="dl copy-file" data-cc="${esc(c.cc)}" data-file="ipv4.txt"><i class="fa-regular fa-copy" aria-hidden="true"></i> ${t("fmt_copy")}</button>` : ""}
       </td>
     </tr>`).join("");
 
   const bigNote = c.counts.ipv4 > COPY_LIMIT ? `<div class="note-box">${t("big_list_note", { n: c.counts.ipv4.toLocaleString("en") })}</div>` : "";
 
   return `
-    <div class="crumb"><a href="#/">${t("crumb_home")}</a> / ${esc(c.name)}</div>
+    <div class="crumb"><a href="#/"><i class="fa-solid fa-house" aria-hidden="true"></i>${t("crumb_home")}</a><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>${esc(c.name)}</span></div>
     <div class="detail-hero">
       <div class="ph-bg"></div>
       <div class="in">
@@ -220,14 +206,14 @@ function detailHTML(c) {
     <section class="block">
       <h3>${t("usage_t")}</h3>
       <div class="usage-box">
-        <h5>${t("usage1_c")}</h5>
+        <h5><i class="fa-solid fa-terminal" aria-hidden="true"></i><span>${t("usage1_c")}</span></h5>
         <code>ipset create ${esc(c.cc.toLowerCase())} hash:net family inet</code>
         <code>curl -s https://hqnetman.github.io/blocks/data/countries/${esc(c.cc)}/ipv4.txt | xargs -n1 ipset add ${esc(c.cc.toLowerCase())}</code>
-        <h5>${t("usage2_c")}</h5>
+        <h5><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>${t("usage2_c")}</span></h5>
         <code>nft add set inet filter ${esc(c.cc.toLowerCase())} '{ type ipv4_addr; flags interval; }'</code>
-        <h5>${t("usage3_c")}</h5>
+        <h5><i class="fa-solid fa-tower-cell" aria-hidden="true"></i><span>${t("usage3_c")}</span></h5>
         <p>${t("usage3_p")}</p>
-        <h5>${t("usage4_c")}</h5>
+        <h5><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>${t("usage4_c")}</span></h5>
         <p>${t("usage4_p")}</p>
       </div>
     </section>
@@ -242,7 +228,7 @@ async function renderDetail(cc) {
   cc = cc.toUpperCase();
   const c = (INDEX.countries.find((x) => x.cc === cc));
   if (!c) {
-    $app.innerHTML = `<div class="empty" style="padding-top:80px"><div class="big">🌍</div>${t("country_missing")}</div>`;
+    $app.innerHTML = `<div class="empty" style="padding-top:80px"><div class="big"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></div>${t("country_missing")}</div>`;
     return;
   }
   $app.innerHTML = detailHTML(c);
@@ -311,7 +297,7 @@ function route() {
 }
 
 function loadFail() {
-  $app.innerHTML = `<div class="empty" style="padding-top:90px"><div class="big">⚠️</div>${t("load_fail")}</div>`;
+  $app.innerHTML = `<div class="empty" style="padding-top:90px"><div class="big"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>${t("load_fail")}</div>`;
 }
 
 /* ---------------- boot ---------------- */

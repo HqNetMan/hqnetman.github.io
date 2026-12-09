@@ -35,7 +35,7 @@ window.HQ_CONFIG = {
 
   /* Anonymous submissions — paste your ONE value here: */
   SUBMIT_MODE: "url",          // "url" (Apps Script) | "formsubmit" | "telegram" | ""
-  SUBMIT_TO: "https://script.google.com/macros/s/AKfycbx4e09XuXWHI-qbgGIaSPx7NWFsB4RDBxJ0TDjHfdRoEl8sowW4o4i_3Owo-7CJCB8Vbw/exec",               // ← paste your Apps Script /exec URL here
+  SUBMIT_TO: "",               // ← paste your Apps Script /exec URL here
                                //   (deploy once via apps-script/README.md).
                                //   While empty, submissions are kept in the
                                //   visitor's browser (offline fallback).

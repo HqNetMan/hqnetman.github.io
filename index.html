@@ -6,9 +6,7 @@
   <title>HqNetMan — improve your network quality</title>
   <meta name="description" content="HqNetMan builds free, open datasets and handy tools around one goal: better network quality. Game servers, online services, country IP lists and public DNS — searchable, copy-ready, open JSON." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304070A'/%3E%3Ccircle cx='16' cy='20' r='3.2' fill='%2335E6A4'/%3E%3Cpath d='M8 14a11 11 0 0 1 16 0' stroke='%2335E6A4' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11.5 17.5a6.5 6.5 0 0 1 9 0' stroke='%23FFC258' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/fontawesome/css/all.min.css" />
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
@@ -18,8 +16,8 @@
 
   <header class="topbar">
     <a class="brand" href="./" aria-label="HqNetMan — home">
-      <svg class="brand-logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="var(--surface-2)"/>
+      <svg class="brand-logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="var(--surface-2)"/>
         <circle cx="16" cy="20" r="3.2" fill="var(--mint)"/>
         <path d="M8 14a11 11 0 0 1 16 0" stroke="var(--mint)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <path d="M11.5 17.5a6.5 6.5 0 0 1 9 0" stroke="var(--amber)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
@@ -31,14 +29,14 @@
     </a>
 
     <nav class="topnav" aria-label="Main">
-      <a href="dns/" data-i18n="nav_dns">DNS</a>
-      <a href="gamenetdb/" data-i18n="nav_games">Games</a>
-      <a href="services/" data-i18n="nav_services">Services</a>
-      <a href="blocks/" data-i18n="nav_blocks">IP blocks</a>
-      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="dns/"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span data-i18n="nav_dns">DNS</span></a>
+      <a href="gamenetdb/"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span data-i18n="nav_games">Games</span></a>
+      <a href="services/"><i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="nav_services">Services</span></a>
+      <a href="blocks/"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-i18n="nav_blocks">IP blocks</span></a>
+      <a href="#how"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span data-i18n="nav_how">How it works</span></a>
       <a class="btn-open" href="gamenetdb/">
+        <i class="fa-solid fa-database" aria-hidden="true"></i>
         <span data-i18n="cta_open">Open GameNetDB</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
       <div class="lang-sw" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -48,7 +46,7 @@
     </nav>
 
     <button type="button" class="nav-burger" aria-expanded="false" aria-label="Menu">
-      <span></span><span></span><span></span>
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
   </header>
 
@@ -59,71 +57,79 @@
       <h1 data-i18n="hero_html">Small, open tools that make your <span class="hl">connection</span> better.</h1>
       <p class="lead" data-i18n="hero_lead">HqNetMan builds free, open datasets and practical tools around one goal: better network quality. Four open databases — game servers, online services, country IP lists and public DNS — all searchable, copy-ready and free as JSON.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#projects"><span data-i18n="cta_explore">Explore the databases</span>
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="btn ghost" href="gamenetdb/"><span data-i18n="cta_open">Open GameNetDB</span></a>
+        <a class="btn primary" href="#projects"><i class="fa-solid fa-compass" aria-hidden="true"></i><span data-i18n="cta_explore">Explore the databases</span></a>
+        <a class="btn ghost" href="gamenetdb/"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span data-i18n="cta_open">Open GameNetDB</span></a>
       </div>
       <div class="stats-row">
-        <span class="stat-chip"><span class="num">4</span><span class="lbl" data-i18n="stat_dbs">open databases</span></span>
-        <span class="stat-chip"><span class="num">340+</span><span class="lbl" data-i18n="stat_games">games mapped</span></span>
-        <span class="stat-chip"><span class="num">60+</span><span class="lbl" data-i18n="stat_services">services mapped</span></span>
-        <span class="stat-chip"><span class="num">20+</span><span class="lbl" data-i18n="stat_resolvers">DNS resolvers</span></span>
-        <span class="stat-chip"><span class="num">230+</span><span class="lbl" data-i18n="stat_countries">country IP lists</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-database" aria-hidden="true"></i><span class="num">4</span><span class="lbl" data-i18n="stat_dbs">open databases</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span class="num">340+</span><span class="lbl" data-i18n="stat_games">games mapped</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-globe" aria-hidden="true"></i><span class="num">60+</span><span class="lbl" data-i18n="stat_services">services mapped</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span class="num">20+</span><span class="lbl" data-i18n="stat_resolvers">DNS resolvers</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span class="num">230+</span><span class="lbl" data-i18n="stat_countries">country IP lists</span></span>
       </div>
     </section>
 
     <!-- ================= projects bento ================= -->
     <section id="projects" class="sec">
-      <h2 class="sec-title" data-i18n="proj_t">Projects</h2>
+      <h2 class="sec-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span data-i18n="proj_t">Projects</span></h2>
       <div class="bento">
         <a class="b-card b-feat" href="gamenetdb/">
           <div class="b-head">
+            <span class="b-ico mint"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></span>
             <span class="b-flag" data-i18n="bento_flag">Flagship</span>
+            <span class="spacer"></span>
             <span class="badge live" data-i18n="p1_badge">Live</span>
           </div>
           <h3 class="b-name">GameNetDB</h3>
           <p class="b-desc" data-i18n="p1_d">Which servers do your games actually use? Domains, CIDR ranges and relay POPs — searchable, copy-ready and free as open JSON.</p>
-          <span class="b-go" data-i18n="p1_go">Open the database</span>
+          <span class="b-go"><span data-i18n="p1_go">Open the database</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
           <div class="b-visual" aria-hidden="true" dir="ltr">
-            <div class="b-row"><span class="b-chip mint">cm2-fra-1.pop</span><span class="b-chip mono">162.254.192.0/21</span></div>
-            <div class="b-row"><span class="b-chip mono">eu-west-1</span><span class="b-chip cyan">steamcontent.com</span></div>
-            <div class="b-row"><span class="b-chip mono">185.25.182.0/24</span><span class="b-chip violet">POP · FR</span></div>
+            <div class="b-row"><span class="b-chip mint"><i class="fa-solid fa-server"></i>cm2-fra-1.pop</span><span class="b-chip mono"><i class="fa-solid fa-network-wired"></i>162.254.192.0/21</span></div>
+            <div class="b-row"><span class="b-chip mono"><i class="fa-solid fa-cloud"></i>eu-west-1</span><span class="b-chip cyan"><i class="fa-solid fa-globe"></i>steamcontent.com</span></div>
+            <div class="b-row"><span class="b-chip mono"><i class="fa-solid fa-network-wired"></i>185.25.182.0/24</span><span class="b-chip violet"><i class="fa-solid fa-location-dot"></i>POP · FR</span></div>
           </div>
         </a>
 
         <a class="b-card" href="services/">
           <div class="b-head">
-            <span class="proj-name">ServiceNetDB</span>
+            <span class="b-ico cyan"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+            <span class="spacer"></span>
             <span class="badge live" data-i18n="p2_badge">Live</span>
           </div>
+          <span class="proj-name">ServiceNetDB</span>
           <p class="b-desc" data-i18n="p2_d">The networks behind Google, Cloudflare, Telegram, AWS, Netflix and more — domains plus official CIDR ranges in JSON and .txt.</p>
-          <span class="b-go" data-i18n="p2_go">Open the database</span>
+          <span class="b-go"><span data-i18n="p2_go">Open the database</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         </a>
 
         <a class="b-card" href="dns/">
           <div class="b-head">
-            <span class="proj-name">DNSDB</span>
+            <span class="b-ico violet"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></span>
+            <span class="spacer"></span>
             <span class="badge live" data-i18n="p4_badge">Live</span>
           </div>
+          <span class="proj-name">DNSDB</span>
           <p class="b-desc" data-i18n="p4_d">Public DNS resolvers directory — Cloudflare, Google, Quad9, AdGuard and Iranian gaming DNS (Shecan, Radar, 403, Electro) with IPv4/IPv6 and DoH/DoT endpoints.</p>
-          <span class="b-go" data-i18n="p4_go">Open the directory</span>
+          <span class="b-go"><span data-i18n="p4_go">Open the directory</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         </a>
 
         <a class="b-card" href="blocks/">
           <div class="b-head">
-            <span class="proj-name">CountryBlocks</span>
+            <span class="b-ico amber"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+            <span class="spacer"></span>
             <span class="badge live" data-i18n="p3_badge">Live</span>
           </div>
+          <span class="proj-name">CountryBlocks</span>
           <p class="b-desc" data-i18n="p3_d">Per-country IP/CIDR lists rebuilt daily from the five RIR registries — plain .txt (one CIDR per line), JSON and netset.</p>
-          <span class="b-go" data-i18n="p3_go">Open the lists</span>
+          <span class="b-go"><span data-i18n="p3_go">Open the lists</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         </a>
 
         <div class="b-card b-soon" aria-disabled="true">
           <div class="b-head">
-            <span class="proj-name" data-i18n="p5_name">Network guides &amp; tools</span>
+            <span class="b-ico mint"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
+            <span class="spacer"></span>
             <span class="badge soon" data-i18n="p5_badge">Soon</span>
           </div>
+          <span class="proj-name" data-i18n="p5_name">Network guides &amp; tools</span>
           <p class="b-desc" data-i18n="p5_d">Practical diagnostics: latency tests, routing checks, QoS recipes.</p>
         </div>
       </div>
@@ -131,20 +137,23 @@
 
     <!-- ================= how it works ================= -->
     <section id="how" class="sec">
-      <h2 class="sec-title" data-i18n="how_t">How it works</h2>
+      <h2 class="sec-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span data-i18n="how_t">How it works</span></h2>
       <div class="steps">
         <div class="step">
           <span class="step-num" aria-hidden="true">01</span>
+          <span class="step-ico"><i class="fa-solid fa-database" aria-hidden="true"></i></span>
           <h4 data-i18n="h1_t">Open data</h4>
           <p data-i18n="h1_d">Everything is plain JSON you can use anywhere — apps, scripts, router firmware.</p>
         </div>
         <div class="step">
           <span class="step-num" aria-hidden="true">02</span>
+          <span class="step-ico"><i class="fa-solid fa-file-shield" aria-hidden="true"></i></span>
           <h4 data-i18n="h2_t">Verified sources</h4>
           <p data-i18n="h2_d">Official public endpoints and registries only, and every build is validated automatically.</p>
         </div>
         <div class="step">
           <span class="step-num" aria-hidden="true">03</span>
+          <span class="step-ico"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span>
           <h4 data-i18n="h3_t">Community-driven</h4>
           <p data-i18n="h3_d">Something missing or wrong? Add or edit it in a minute — automated checks merge it into the next build.</p>
         </div>
@@ -154,8 +163,17 @@
 
   <footer class="footer">
     <div class="container footer-in">
-      <div class="foot-note" data-i18n="ftr_made">HqNetMan — improving network quality, one dataset at a time.</div>
-      <div class="foot-note" data-i18n="ftr_data">GameNetDB uses game data from RAWG.io and Steam. Independent project — not affiliated with Valve, Riot, Mojang, Blizzard or EA.</div>
+      <div>
+        <div class="foot-note" data-i18n="ftr_made">HqNetMan — improving network quality, one dataset at a time.</div>
+        <div class="foot-note" data-i18n="ftr_data">GameNetDB uses game data from RAWG.io and Steam. Independent project — not affiliated with Valve, Riot, Mojang, Blizzard or EA.</div>
+      </div>
+      <div class="foot-links">
+        <a href="dns/"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>DNS</a>
+        <a href="gamenetdb/"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Games</a>
+        <a href="services/"><i class="fa-solid fa-globe" aria-hidden="true"></i>Services</a>
+        <a href="blocks/"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>IP blocks</a>
+        <a href="https://github.com/HqNetMan/hqnetman.github.io" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub</a>
+      </div>
     </div>
   </footer>
 

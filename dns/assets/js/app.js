@@ -23,7 +23,7 @@ async function jget(url) {
 let toastTimer;
 function toast(msg) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
+  el.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i><span>${esc(msg)}</span>`;
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
@@ -45,7 +45,7 @@ async function copyText(text, btn) {
   }
 }
 
-const COPY_SVG = `<svg class="ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const COPY_SVG = `<i class="fa-regular fa-copy ico-copy" aria-hidden="true"></i>`;
 
 function copyBtn(text, titleKey = "toast_copied") {
   const title = t(titleKey);
@@ -56,7 +56,7 @@ function addResolverLink(txtKey) {
   return `<button type="button" class="linklike" data-hqopen="dns">${t(txtKey)}</button>`;
 }
 
-const PENCIL_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17l-1 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 3 3" stroke="currentColor" stroke-width="1.8"/></svg>`;
+const PENCIL_SVG = `<i class="fa-solid fa-pen ico-pen" aria-hidden="true"></i>`;
 
 /* ---------------- data loading ---------------- */
 let INDEX = null;
@@ -105,20 +105,12 @@ function resColor(r) {
 }
 
 /* ---------------- views ---------------- */
-const FEAT_SVGS = {
-  1: '<rect x="3" y="5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.8"/>',
-  2: '<path d="M12 3v3m0 12v3m-9-9h3m12 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  3: '<rect x="8" y="8" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2"/>',
-  4: '<path d="M8 9l-4 3 4 3m8-6 4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6l-2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  5: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-};
+const FEAT_ICONS = { 1: "fa-server", 2: "fa-earth-americas", 3: "fa-shield-halved", 4: "fa-code", 5: "fa-plus" };
 
 function featureCards() {
   return [1, 2, 3, 4, 5].map((i) => `
     <div class="feat-card">
-      <div class="feat-ico f${i}">
-        <svg viewBox="0 0 24 24" aria-hidden="true">${FEAT_SVGS[i]}</svg>
-      </div>
+      <div class="feat-ico f${i}"><i class="fa-solid ${FEAT_ICONS[i]}" aria-hidden="true"></i></div>
       <h4>${t(`feat${i}_t`)}</h4>
       <p>${t(`feat${i}_d`)}</p>
     </div>`).join("");
@@ -159,24 +151,18 @@ function renderHome() {
       <h1>${t("hero_html")}</h1>
       <p class="lead">${t("hero_lead")}</p>
       <div class="stats-row">
-        <span class="stat-chip"><span class="num">${st.resolvers ?? INDEX.resolvers.length}</span><span class="lbl">${t("stat_resolvers")}</span></span>
-        <span class="stat-chip"><span class="num">${(st.ipv4 ?? 0).toLocaleString("en")}</span><span class="lbl">${t("stat_ipv4")}</span></span>
-        <span class="stat-chip"><span class="num">${(st.ipv6 ?? 0).toLocaleString("en")}</span><span class="lbl">${t("stat_ipv6")}</span></span>
-        <span class="stat-chip"><span class="num">${((st.doh ?? 0) + (st.dot ?? 0)).toLocaleString("en")}</span><span class="lbl">${t("stat_encrypted")}</span></span>
-        ${gen ? `<span class="stat-chip updated"><span class="num">${t("stat_updated", { d: fdate(gen) })}</span></span>` : ""}
+        <span class="stat-chip"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span class="num">${st.resolvers ?? INDEX.resolvers.length}</span><span class="lbl">${t("stat_resolvers")}</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span class="num">${(st.ipv4 ?? 0).toLocaleString("en")}</span><span class="lbl">${t("stat_ipv4")}</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-globe" aria-hidden="true"></i><span class="num">${(st.ipv6 ?? 0).toLocaleString("en")}</span><span class="lbl">${t("stat_ipv6")}</span></span>
+        <span class="stat-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i><span class="num">${((st.doh ?? 0) + (st.dot ?? 0)).toLocaleString("en")}</span><span class="lbl">${t("stat_encrypted")}</span></span>
+        ${gen ? `<span class="stat-chip updated"><i class="fa-solid fa-clock" aria-hidden="true"></i><span class="num">${t("stat_updated", { d: fdate(gen) })}</span></span>` : ""}
       </div>
     </div>
 
     <div class="feat-grid">${featureCards()}</div>
 
     <div class="mission">
-      <div class="mission-badge">
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="var(--surface-2)"/>
-          <circle cx="16" cy="13" r="3.4" fill="var(--mint)"/>
-          <path d="M8 22h16M8 22a8.5 8.5 0 0 1 16 0" stroke="var(--cyan)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="mission-badge"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>
       <div>
         <b>${t("mission_t")}</b>
         <p>${t("mission_d")} <a href="../" title="${t("mission_link")}">${t("mission_link")}</a></p>
@@ -195,7 +181,7 @@ function renderHome() {
     </div>
     <div class="result-line">${t("results_n", { n: list.length })}</div>
     <div class="svc-grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big">🔎</div>${t("empty_q")} ${addResolverLink("empty_q_link")}.</div>`}
+      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>${t("empty_q")} ${addResolverLink("empty_q_link")}.</div>`}
     </div>`;
 
   bindHomeEvents();
@@ -239,7 +225,7 @@ function detailHTML(r) {
   const allEnc = [...(r.doh || []), ...(r.dot || [])].join("\n");
 
   return `
-    <div class="crumb"><a href="#/">${t("crumb_home")}</a> / ${esc(r.name)}</div>
+    <div class="crumb"><a href="#/"><i class="fa-solid fa-house" aria-hidden="true"></i>${t("crumb_home")}</a><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>${esc(r.name)}</span></div>
     <div class="detail-hero">
       <div class="ph-bg"></div>
       <div class="in">
@@ -261,27 +247,27 @@ function detailHTML(r) {
     ${r.summary ? `<p class="desc">${esc(r.summary)}</p>` : ""}
 
     <section class="block">
-      <h3>${t("blk_primary_t")} <span class="n">${t("endpoints_n", { n: (r.ipv4 || []).length + (r.ipv6 || []).length })}</span></h3>
+      <h3><i class="fa-solid fa-network-wired" aria-hidden="true"></i>${t("blk_primary_t")} <span class="n">${t("endpoints_n", { n: (r.ipv4 || []).length + (r.ipv6 || []).length })}</span></h3>
       <p class="sub">${t("blk_primary_sub")}</p>
       <div class="cidr-list" style="margin-top:10px">${endpointList(r.ipv4 || [])}${endpointList(r.ipv6 || [])}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        ${all4 ? `<button class="btn-copy-all" data-copy="${esc(all4)}">${t("copy_all_v4")}</button>` : ""}
-        ${all6 ? `<button class="btn-copy-all" data-copy="${esc(all6)}">${t("copy_all_v6")}</button>` : ""}
+        ${all4 ? `<button class="btn-copy-all" data-copy="${esc(all4)}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i>${t("copy_all_v4")}</button>` : ""}
+        ${all6 ? `<button class="btn-copy-all" data-copy="${esc(all6)}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i>${t("copy_all_v6")}</button>` : ""}
       </div>
-      ${all4 ? `<a class="btn-edit-game" style="margin-top:12px" href="data/resolvers/${esc(r.slug)}.txt" download="${esc(r.slug)}.txt">⬇ ${esc(r.slug)}.txt</a>` : ""}
+      ${all4 ? `<a class="btn-edit-game" style="margin-top:12px" href="data/resolvers/${esc(r.slug)}.txt" download="${esc(r.slug)}.txt"><i class="fa-solid fa-download" aria-hidden="true"></i> ${esc(r.slug)}.txt</a>` : ""}
     </section>
 
     ${allEnc ? `<section class="block">
-      <h3>${t("blk_encrypted_t")} <span class="n">${t("endpoints_n", { n: (r.doh || []).length + (r.dot || []).length })}</span></h3>
+      <h3><i class="fa-solid fa-lock" aria-hidden="true"></i>${t("blk_encrypted_t")} <span class="n">${t("endpoints_n", { n: (r.doh || []).length + (r.dot || []).length })}</span></h3>
       <p class="sub">${t("blk_encrypted_sub")}</p>
       <div class="cidr-list" style="margin-top:10px">
         ${endpointList(r.doh || [])}${endpointList(r.dot || [])}
       </div>
-      <div style="margin-top:12px"><button class="btn-copy-all" data-copy="${esc(allEnc)}">${t("copy_all_enc")}</button></div>
+      <div style="margin-top:12px"><button class="btn-copy-all" data-copy="${esc(allEnc)}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i>${t("copy_all_enc")}</button></div>
     </section>` : ""}
 
     ${(r.variants || []).length ? `<section class="block">
-      <h3>${t("blk_variants_t")} <span class="n">${t("blk_variants_n", { n: r.variants.length })}</span></h3>
+      <h3><i class="fa-solid fa-table-list" aria-hidden="true"></i>${t("blk_variants_t")} <span class="n">${t("blk_variants_n", { n: r.variants.length })}</span></h3>
       <p class="sub">${t("blk_variants_sub")}</p>
       <div class="net-card" style="margin-top:10px;overflow-x:auto">
         <table class="variant-table">
@@ -306,7 +292,7 @@ async function renderDetail(slug) {
     bindCopy();
     document.getElementById("btn-correct")?.addEventListener("click", () => window.HQSubmit?.open("dns", { name: d.resolver.name }));
   } catch {
-    $app.innerHTML = `<div class="empty" style="padding-top:80px"><div class="big">📡</div>${t("resolver_missing")}<br>${addResolverLink("empty_q_link")}</div>`;
+    $app.innerHTML = `<div class="empty" style="padding-top:80px"><div class="big"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>${t("resolver_missing")}<br>${addResolverLink("empty_q_link")}</div>`;
   }
 }
 
@@ -346,7 +332,7 @@ function route() {
       $app.innerHTML = `<div class="hero" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding-top:30px">
         ${'<div class="skeleton"></div>'.repeat(6)}</div>`;
       loadIndex().then(() => { if (!location.hash.startsWith("#/r/") && location.hash !== "#/about") renderHome(); }).catch(() => {
-        $app.innerHTML = `<div class="empty" style="padding-top:90px"><div class="big">⚠️</div>${t("load_fail")}</div>`;
+        $app.innerHTML = `<div class="empty" style="padding-top:90px"><div class="big"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>${t("load_fail")}</div>`;
       });
     }
   }

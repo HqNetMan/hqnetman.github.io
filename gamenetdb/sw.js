@@ -5,7 +5,7 @@
    version bump = cache bust */
 "use strict";
 
-const VER = "gdb-v5";
+const VER = "gdb-v6";
 const STATIC = [
   "index.html",
   "assets/css/style.css",
@@ -14,6 +14,9 @@ const STATIC = [
   "../assets/js/config.js",
   "../assets/js/hq-submit.js",
   "../assets/hq-submit.css",
+  "../assets/theme.css",
+  "../assets/js/nav.js",
+  "../assets/fontawesome/css/all.min.css",
 ];
 
 self.addEventListener("install", (e) => {
