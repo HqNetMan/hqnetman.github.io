@@ -36,7 +36,7 @@ window.HQ_CONFIG = {
 
   /* Anonymous submissions — paste your ONE value here: */
   SUBMIT_MODE: "url",          // "url" (Apps Script) | "formsubmit" | "telegram" | ""
-  SUBMIT_TO: "https://script.google.com/macros/s/AKfycbzA-XibnbnOt2l2ySfxqtagiafwrnQoHoi6F7ocZ0tp9NwWYEXjpt0wMWSNtcOklV12TA/exec",
+  SUBMIT_TO: "https://script.google.com/macros/s/AKfycbwzQt1tPc-dANgGlHotpi1Zgxu7-SJdrEcYEH97AK6yUkoAQtcA40UpRFeLQWNAJ9fkiA/exec",
                                //   ↑ your deployed Apps Script Requests-API URL.
                                //   Review submissions with your private token:
                                //   <URL>?action=list&token=YOUR_TOKEN  (see apps-script/API.md).
