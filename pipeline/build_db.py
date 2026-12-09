@@ -649,6 +649,9 @@ MINECRAFT_DOMAINS = [  # official Mojang services (docs.mojang.com / help.mojang
 
 
 # ----------------------------------------------------------------------------- RAWG
+_RAWG_CLAIMS: dict[int, str] = {}   # rawg_id -> game name that owns it (this run)
+
+
 def load_rawg_state() -> dict:
     """Persisted name -> RAWG id map: a game is searched in RAWG ONCE, ever."""
     if RAWG_STATE_FILE.exists():
@@ -666,28 +669,49 @@ def save_rawg_state(state: dict):
 
 def rawg_resolve(name: str, key: str, state: dict, force: bool = False) -> dict | None:
     """RAWG search, cached on disk (90d) AND persisted in state (forever).
-    Zero API calls for any game already resolved in a previous run."""
+    Zero API calls for any game already resolved in a previous run.
+
+    Uniqueness guarantee (validate.py: 'rawg_ids are unique'): every RAWG id is
+    claimed by exactly ONE game for this run. Franchise variants in the seed
+    ('PUBG: BATTLEGROUNDS' / 'PUBG Mobile' / 'PUBG: NEW STATE', the 11 Call of
+    Duty entries...) used to collide because the old code fell back to
+    results[0]. Now: a state hit whose id is claimed by another game is
+    discarded and re-searched; candidates already claimed are skipped (exact
+    slug match still preferred, but only among unclaimed ids)."""
     hit_state = state.get(name)
     if hit_state and not force:
-        CACHE_STATS["hit"] += 1
-        return hit_state
+        with _STATE_LOCK:
+            owner = _RAWG_CLAIMS.get(hit_state.get("id"))
+            if owner is None:
+                _RAWG_CLAIMS[hit_state.get("id")] = name
+            hit_ok = owner is None or owner == name
+        if hit_ok:
+            _stat("hit")
+            return hit_state
+        warn(f"rawg_id {hit_state.get('id')} already claimed by '{owner}' "
+             f"-> re-searching '{name}' for a unique entry")
     try:
         q = urllib.parse.quote(name)
-        url = f"https://api.rawg.io/api/games?key={key}&search={q}&page_size=5"
-        cache_url = f"https://api.rawg.io/api/games?search={q}&page_size=5"  # key-free cache key
+        url = f"https://api.rawg.io/api/games?key={key}&search={q}&page_size=10"
+        cache_url = f"https://api.rawg.io/api/games?search={q}&page_size=10"  # key-free cache key
         d = get(url, TTL["rawg_search"], force, cache_url=cache_url)
         results = d.get("results") or []
         if not results:
             return None
         want = slugify(name)
-        pick = None
-        for r in results:
-            if r.get("slug") == want or slugify(r.get("name", "")) == want:
-                pick = r
-                break
-        pick = pick or results[0]
-        with _STATE_LOCK:
-            state[name] = {"id": pick.get("id"), "slug": pick.get("slug")}
+        exact = [r for r in results if r.get("slug") == want or slugify(r.get("name", "")) == want]
+        ordered = exact + [r for r in results if r not in exact]
+        with _STATE_LOCK:                     # atomic pick + claim (worker pool safe)
+            pick = next((r for r in ordered
+                         if r.get("id") is not None
+                         and _RAWG_CLAIMS.get(r["id"]) in (None, name)), None)
+            if pick is not None:
+                _RAWG_CLAIMS[pick["id"]] = name
+                state[name] = {"id": pick.get("id"), "slug": pick.get("slug")}
+        if pick is None:
+            warn(f"no unique RAWG entry left for '{name}' "
+                 f"({len(results)} results, all claimed) -> game keeps seed identity")
+            return None
         return pick
     except Exception as e:  # noqa: BLE001
         warn(f"RAWG search '{name}' failed: {e}")
@@ -785,6 +809,32 @@ def match_game(games: list[dict], match: dict) -> dict | None:
         if match.get("rawg_id") and g.get("rawg_id") == match["rawg_id"]:
             return g
     return None
+
+
+def dedupe_rawg_ids(games: list[dict]) -> list[dict]:
+    """Final safety net for validate.py ('rawg_ids are unique'): at most one game
+    keeps any given RAWG id. Keeper = the game whose name matches the RAWG slug,
+    else the first alphabetically (games arrive sorted -> deterministic). Losers
+    keep their seed identity without a RAWG id (they still have Steam/seed data).
+    Catches collisions that slipped through via operator overrides or state files
+    written by an older, buggy run."""
+    groups: dict[int, list[dict]] = {}
+    for g in games:
+        rid = g.get("rawg_id")
+        if rid:
+            groups.setdefault(rid, []).append(g)
+    for rid, group in groups.items():
+        if len(group) < 2:
+            continue
+        keeper = next((g for g in group if g.get("rawg_slug")
+                       and slugify(g["name"]) == g["rawg_slug"]), group[0])
+        for g in group:
+            if g is not keeper:
+                warn(f"duplicate rawg_id {rid}: keeping '{keeper['name']}' "
+                     f"(rawg_slug={keeper.get('rawg_slug')}), clearing '{g['name']}'")
+                g["rawg_id"] = None
+                g["rawg_slug"] = None
+    return games
 
 
 def apply_edits(games: list[dict], edits: list[dict]) -> list[dict]:
@@ -1011,6 +1061,7 @@ def main():
     games = apply_overrides(games)
     games = apply_edits(games, seed_edits)
     games.sort(key=lambda g: g["name"].lower())
+    games = dedupe_rawg_ids(games)          # validate.py: rawg_ids must be unique
 
     # counts
     def counts(rec):
