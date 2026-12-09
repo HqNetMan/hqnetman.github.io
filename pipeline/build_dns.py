@@ -168,7 +168,8 @@ def main() -> int:
         "generated_at": now,
         "stats": {"resolvers": len(out), **totals},
         "resolvers": [{k: r[k] for k in ("slug", "name", "operator", "region", "tags",
-                                         "summary", "ipv4", "ipv6", "endpoint_count")} for r in out],
+                                         "summary", "ipv4", "ipv6", "doh", "dot",
+                                         "endpoint_count")} for r in out],
     }
     (DATA / "dns.json").write_text(
         json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

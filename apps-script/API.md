@@ -14,10 +14,10 @@ request. No e-mail notifications anywhere.
 
 1. Open [script.google.com](https://script.google.com) → **New project** →
    paste `Code.gs` → Save.
-2. Set your **token** (one of the two):
+2. Set your **token** (one of the two — see "The token" below):
+   - edit the `API_TOKEN` **variable** at the top of `Code.gs` (simplest), **or**
    - *Project Settings (⚙) → Script Properties → add* `API_TOKEN` = a long
-     random string, **or**
-   - run once from the editor: `setApiToken("a-long-random-secret")`
+     random string (overrides the variable, no redeploy needed to rotate).
 3. **Deploy → New deployment → Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
@@ -45,11 +45,24 @@ Base: `https://script.google.com/macros/s/…/exec`
 | `POST` (form body) with `payload=<json>` | Submit a request. This is what the site form calls. Honeypot `_hp`, validation, rate limits apply. |
 | `GET ?action=verify&id=s…` | Status of one request. Returns **only** `id`, `kind`, `status`, `received` — never the content. |
 
-### Admin — require `token`
+## The token
 
-The token is the `API_TOKEN` variable **you set** (Script Property). It is
-never shipped in the frontend; call these from curl, a browser, your Sheets,
-or a private tool.
+The admin token is a secret **you choose**. Two ways to set it:
+
+1. **Variable (simplest):** open `Code.gs`, edit the `API_TOKEN` variable at
+   the very top, save, then **Deploy → Manage deployments → ✏ → New version**.
+2. **Script Property (no redeploy needed):** *Project Settings (⚙) → Script
+   Properties →* `API_TOKEN` = a long random string — or run
+   `setApiToken("a-long-random-secret")` once from the editor. This **overrides**
+   the variable.
+
+If neither is set, admin endpoints answer `token_not_configured` (with a `hint`
+field explaining the fix). The token never ships in the frontend; call these
+endpoints from curl, a browser, your Sheets, or a private tool.
+
+---
+
+### Admin — require `token`
 
 | Endpoint | Description |
 |---|---|
@@ -136,8 +149,8 @@ curl "$URL?action=stats&token=$TOKEN"
 
 | error | meaning |
 |---|---|
-| `token_not_configured` | You have not set the `API_TOKEN` Script Property yet. |
-| `unauthorized` | Wrong token. |
+| `token_not_configured` | No token set — add the `API_TOKEN` variable or Script Property (the response includes a `hint`). |
+| `unauthorized` | Wrong token (the response includes a `hint` with the correct URL shape). |
 | `unknown_action` / `unknown_kind` / `unknown_id` | Bad action / kind / id. |
 | `missing_payload`, `payload_not_json`, `payload_not_object` | Malformed submission body. |
 | `payload_too_large` | Over the 12 KB cap. |

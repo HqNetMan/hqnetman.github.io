@@ -1,7 +1,7 @@
 /* DNSDB SPA — vanilla JS, hash routing, no build step. */
 "use strict";
 
-const STATE = { q: "", filter: "all", sort: "name" };
+const STATE = { q: "", filter: "all", sort: "name", cap: 60 };
 const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
@@ -78,20 +78,40 @@ function regionLabel(region) {
   return t(`region_${region}`) !== `region_${region}` ? t(`region_${region}`) : esc(region);
 }
 
-function matches(r) {
-  const q = norm(STATE.q);
+/* ---------------- search (HQSearch advanced pattern engine) ---------------- */
+let engine = null;
+function getEngine() {
+  if (engine || !INDEX) return engine;
+  engine = HQSearch.createEngine({
+    docs: INDEX.resolvers,
+    name: (r) => r.name || "",
+    extra: (r) => [r.slug || "", r.operator || "", r.summary || "",
+      ...(r.ipv4 || []), ...(r.ipv6 || []), ...(r.doh || []), ...(r.dot || []), ...(r.tags || [])],
+    filters: (r) => ({
+      region: r.region || "global",
+      tag: r.tags || [],
+      operator: r.operator || "",
+    }),
+    boost: (r) => (r.endpoint_count || 0) / 10,
+  });
+  return engine;
+}
+
+const PAGE = 60;
+
+function currentHits() {
+  const res = HQSearch.search(getEngine(), STATE.q);
+  let hits = res.hits;
   const f = STATE.filter;
-  if (f === "global" || f === "iran" || f === "community") {
-    if ((r.region || "global") !== f) return false;
-  } else if (f === "gaming" || f === "adblock" || f === "family" || f === "privacy" || f === "encrypted") {
-    if (f === "encrypted") { if (!(r.doh || []).length && !(r.dot || []).length) return false; }
-    else if (!(r.tags || []).includes(f)) return false;
+  if (f !== "all") {
+    hits = hits.filter((h) => {
+      const r = h.doc;
+      if (f === "global" || f === "iran" || f === "community") return (r.region || "global") === f;
+      if (f === "encrypted") return (r.doh || []).length > 0 || (r.dot || []).length > 0 || (r.tags || []).includes("encrypted");
+      return (r.tags || []).includes(f);
+    });
   }
-  if (!q) return true;
-  const hay = norm([r.name, r.slug, r.operator, r.summary,
-    ...(r.ipv4 || []), ...(r.ipv6 || []), ...(r.doh || []), ...(r.dot || []),
-    ...(r.tags || [])].join(" "));
-  return q.split(" ").every((tok) => hay.includes(tok));
+  return { res, hits };
 }
 
 function sortResolvers(list) {
@@ -119,7 +139,7 @@ function featureCards() {
     </div>`).join("");
 }
 
-function cardHTML(r) {
+function cardHTML(r, hi) {
   const color = resColor(r);
   const letter = esc((r.name || "?")[0]);
   const ips = (r.ipv4 || []).slice(0, 2)
@@ -130,7 +150,7 @@ function cardHTML(r) {
   return `<article class="svc-card" data-slug="${esc(r.slug)}" tabindex="0" role="link" aria-label="${esc(r.name)}" style="--svc:${color}">
     <div class="svc-avatar">${letter}</div>
     <div style="flex:1;min-width:0">
-      <h3>${esc(r.name)}</h3>
+      <h3>${HQSearch.hlHTML(r.name, hi)}</h3>
       <p class="sum">${esc(r.summary || "")}</p>
       <div class="ips">${ips}</div>
       <div class="svc-meta">
@@ -144,7 +164,6 @@ function cardHTML(r) {
 }
 
 function renderHome() {
-  const list = sortResolvers(INDEX.resolvers.filter(matches));
   const st = INDEX.stats || {};
   const gen = INDEX.generated_at;
 
@@ -182,25 +201,52 @@ function renderHome() {
         <option value="endpoints" ${STATE.sort === "endpoints" ? "selected" : ""}>${t("sort_endpoints")}</option>
       </select>
     </div>
-    <div class="result-line">${t("results_n", { n: list.length })}</div>
-    <div class="svc-grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>${t("empty_q")} ${addResolverLink("empty_q_link")}.</div>`}
-    </div>`;
+    <div class="result-line" id="result-line"></div>
+    <div class="svc-grid" id="grid"></div>`;
 
   bindHomeEvents();
+  renderResults();
 }
 
-function bindHomeEvents() {
-  $app.querySelectorAll(".chip[data-filter]").forEach((b) =>
-    b.addEventListener("click", () => { STATE.filter = b.dataset.filter || "all"; renderHome(); }));
-  const sel = document.getElementById("sortsel");
-  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderHome(); });
-  $app.querySelectorAll(".svc-card").forEach((c) => {
+function renderResults() {
+  const { res, hits } = currentHits();
+  let arr;
+  if (res.scored) arr = hits;
+  else arr = sortResolvers(hits.map((h) => h.doc)).map((d) => ({ doc: d, hi: undefined }));
+  const total = arr.length;
+  const view = arr.slice(0, STATE.cap);
+
+  let line = t("results_n", { n: total });
+  if (res.scored) line += ` · ${res.ms} ms`;
+  if (res.fuzzyAny) line += ` · <span class="fuzzy-note">${HQSearch.esc(HQSearch.L("fuzzy_note"))}</span>`;
+  if (total > view.length) line += ` · ${HQSearch.esc(HQSearch.L("show_of", { a: view.length, b: total }))}`;
+
+  const lineEl = document.getElementById("result-line");
+  const grid = document.getElementById("grid");
+  if (!lineEl || !grid) return;
+  lineEl.innerHTML = line;
+  grid.innerHTML = `
+    ${view.length ? view.map((h) => cardHTML(h.doc, h.hi)).join("")
+      : `<div class="empty"><div class="big"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>${t("empty_q")} ${addResolverLink("empty_q_link")}.</div>`}
+    ${total > view.length ? `<div class="more-wrap"><button type="button" class="btn-more" id="btn-more"><i class="fa-solid fa-angle-down" aria-hidden="true"></i>${HQSearch.esc(HQSearch.L("load_more"))}</button></div>` : ""}`;
+
+  grid.querySelectorAll(".svc-card").forEach((c) => {
     const go = () => (location.hash = `#/r/${c.dataset.slug}`);
     c.addEventListener("click", go);
     c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
+  document.getElementById("btn-more")?.addEventListener("click", () => {
+    STATE.cap += PAGE;
+    renderResults();
+  });
   bindCopy();
+}
+
+function bindHomeEvents() {
+  $app.querySelectorAll(".chip[data-filter]").forEach((b) =>
+    b.addEventListener("click", () => { STATE.filter = b.dataset.filter || "all"; renderResults(); }));
+  const sel = document.getElementById("sortsel");
+  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderResults(); });
 }
 
 /* ---------------- detail ---------------- */
@@ -355,14 +401,36 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchDebounce);
   searchDebounce = setTimeout(() => {
     STATE.q = searchInput.value;
-    if (!location.hash.startsWith("#/r/")) { if (location.hash === "#/about") location.hash = "#/"; else if (location.hash === "#/" || !location.hash) renderHome(); }
-    else location.hash = "#/";
+    STATE.cap = PAGE;
+    if (location.hash === "#/about") { location.hash = "#/"; return; }
+    if (location.hash.startsWith("#/r/")) location.hash = "#/";
+    else renderResults();
   }, 180);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== searchInput) {
     e.preventDefault(); searchInput.focus();
   }
+});
+
+/* advanced search suggestions + pattern help */
+HQSearch.attach(searchInput, {
+  engine: getEngine,
+  perRow: 8,
+  name: (r) => r.name || "",
+  icon: (r) => `<span class="sugg-letter" style="--svc:${resColor(r)}">${HQSearch.esc((r.name || "?")[0])}</span>`,
+  sub: (r) => {
+    const parts = [];
+    if (r.operator) parts.push(HQSearch.esc(r.operator));
+    parts.push(HQSearch.esc(regionLabel(r.region || "global")));
+    if (r.endpoint_count) parts.push(t("endpoints_n", { n: r.endpoint_count }));
+    return parts.filter(Boolean).join(" · ");
+  },
+  onpick: (r) => { location.hash = `#/r/${r.slug}`; },
+  onenter: () => {
+    if (location.hash.startsWith("#/r/") || location.hash === "#/about") location.hash = "#/";
+    else renderResults();
+  },
 });
 
 document.querySelectorAll(".lang-sw button").forEach((b) =>

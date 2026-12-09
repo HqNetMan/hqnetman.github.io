@@ -1,7 +1,7 @@
 /* ServiceNetDB SPA — vanilla JS, hash routing, no build step. */
 "use strict";
 
-const STATE = { q: "", cat: null, country: null, sort: "name" };
+const STATE = { q: "", cat: null, country: null, sort: "name", cap: 60 };
 const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
@@ -68,13 +68,33 @@ async function loadIndex() {
   return INDEX;
 }
 
-function matches(s) {
-  const q = norm(STATE.q);
-  if (STATE.cat && s.category !== STATE.cat) return false;
-  if (STATE.country && (s.country || "global") !== STATE.country) return false;
-  if (!q) return true;
-  const hay = norm([s.name, s.slug, s.summary, s.country || "", ...(s.domains || [])].join(" "));
-  return q.split(" ").every((tok) => hay.includes(tok));
+/* ---------------- search (HQSearch advanced pattern engine) ---------------- */
+let engine = null;
+function getEngine() {
+  if (engine || !INDEX) return engine;
+  engine = HQSearch.createEngine({
+    docs: INDEX.services,
+    name: (s) => s.name || "",
+    extra: (s) => [s.slug || "", s.summary || "", s.category || "", s.country || ""],
+    filters: (s) => ({
+      cat: s.category || undefined,
+      category: s.category || undefined,
+      country: s.country || "global",
+      status: s.status || undefined,
+    }),
+    boost: (s) => (s.cidr_count || 0) / 50,
+  });
+  return engine;
+}
+
+const PAGE = 60;
+
+function currentHits() {
+  const res = HQSearch.search(getEngine(), STATE.q);
+  let hits = res.hits;
+  if (STATE.cat) hits = hits.filter((h) => h.doc.category === STATE.cat);
+  if (STATE.country) hits = hits.filter((h) => (h.doc.country || "global") === STATE.country);
+  return { res, hits };
 }
 
 function sortSvcs(list) {
@@ -112,14 +132,14 @@ function countryLabel(cc) {
   return t(k) !== k && t(k) !== "" ? t(k) : String(cc || "").toUpperCase();
 }
 
-function cardHTML(s) {
+function cardHTML(s, hi) {
   const st = statusInfo(s.status);
   const letter = esc((s.name || "?")[0]);
   const color = catColor(s.category);
   return `<article class="svc-card" data-slug="${esc(s.slug)}" tabindex="0" role="link" aria-label="${esc(s.name)}" style="--svc:${color}">
     <div class="svc-avatar">${letter}</div>
     <div style="flex:1;min-width:0">
-      <h3>${esc(s.name)}</h3>
+      <h3>${HQSearch.hlHTML(s.name, hi)}</h3>
       <p class="sum">${esc(s.summary || "")}</p>
       <div class="svc-meta">
         <span class="st ${esc(s.status)}">${st.label}</span>
@@ -133,7 +153,6 @@ function cardHTML(s) {
 }
 
 function renderHome() {
-  const list = sortSvcs(INDEX.services.filter(matches));
   const cats = [...new Set(INDEX.services.map((s) => s.category))];
   const countries = [...new Set(INDEX.services.map((s) => s.country || "global"))].sort();
   const st = INDEX.stats || {};
@@ -174,27 +193,54 @@ function renderHome() {
         <option value="domains" ${STATE.sort === "domains" ? "selected" : ""}>${t("sort_domains")}</option>
       </select>
     </div>
-    <div class="result-line">${t("results_n", { n: list.length })}</div>
-    <div class="svc-grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>${t("empty_q")} ${addServiceLink("empty_q_link")}.</div>`}
-    </div>`;
+    <div class="result-line" id="result-line"></div>
+    <div class="svc-grid" id="grid"></div>`;
 
   bindHomeEvents();
+  renderResults();
 }
 
-function bindHomeEvents() {
-  $app.querySelectorAll(".chip[data-cat]").forEach((b) =>
-    b.addEventListener("click", () => { STATE.cat = b.dataset.cat || null; renderHome(); }));
-  $app.querySelectorAll(".chip[data-country]").forEach((b) =>
-    b.addEventListener("click", () => { STATE.country = b.dataset.country || null; renderHome(); }));
-  const sel = document.getElementById("sortsel");
-  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderHome(); });
-  $app.querySelectorAll(".svc-card").forEach((c) => {
+function renderResults() {
+  const { res, hits } = currentHits();
+  let arr;
+  if (res.scored) arr = hits;
+  else arr = sortSvcs(hits.map((h) => h.doc)).map((d) => ({ doc: d, hi: undefined }));
+  const total = arr.length;
+  const view = arr.slice(0, STATE.cap);
+
+  let line = t("results_n", { n: total });
+  if (res.scored) line += ` · ${res.ms} ms`;
+  if (res.fuzzyAny) line += ` · <span class="fuzzy-note">${HQSearch.esc(HQSearch.L("fuzzy_note"))}</span>`;
+  if (total > view.length) line += ` · ${HQSearch.esc(HQSearch.L("show_of", { a: view.length, b: total }))}`;
+
+  const lineEl = document.getElementById("result-line");
+  const grid = document.getElementById("grid");
+  if (!lineEl || !grid) return;
+  lineEl.innerHTML = line;
+  grid.innerHTML = `
+    ${view.length ? view.map((h) => cardHTML(h.doc, h.hi)).join("")
+      : `<div class="empty"><div class="big"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>${t("empty_q")} ${addServiceLink("empty_q_link")}.</div>`}
+    ${total > view.length ? `<div class="more-wrap"><button type="button" class="btn-more" id="btn-more"><i class="fa-solid fa-angle-down" aria-hidden="true"></i>${HQSearch.esc(HQSearch.L("load_more"))}</button></div>` : ""}`;
+
+  grid.querySelectorAll(".svc-card").forEach((c) => {
     const go = () => (location.hash = `#/s/${c.dataset.slug}`);
     c.addEventListener("click", go);
     c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
+  document.getElementById("btn-more")?.addEventListener("click", () => {
+    STATE.cap += PAGE;
+    renderResults();
+  });
   bindCopy();
+}
+
+function bindHomeEvents() {
+  $app.querySelectorAll(".chip[data-cat]").forEach((b) =>
+    b.addEventListener("click", () => { STATE.cat = b.dataset.cat || null; renderResults(); }));
+  $app.querySelectorAll(".chip[data-country]").forEach((b) =>
+    b.addEventListener("click", () => { STATE.country = b.dataset.country || null; renderResults(); }));
+  const sel = document.getElementById("sortsel");
+  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderResults(); });
 }
 
 /* ---------------- detail ---------------- */
@@ -342,14 +388,36 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchDebounce);
   searchDebounce = setTimeout(() => {
     STATE.q = searchInput.value;
-    if (!location.hash.startsWith("#/s/")) { if (location.hash === "#/about") location.hash = "#/"; else if (location.hash === "#/" || !location.hash) renderHome(); }
-    else location.hash = "#/";
+    STATE.cap = PAGE;
+    if (location.hash === "#/about") { location.hash = "#/"; return; }
+    if (location.hash.startsWith("#/s/")) location.hash = "#/";
+    else renderResults();
   }, 180);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== searchInput) {
     e.preventDefault(); searchInput.focus();
   }
+});
+
+/* advanced search suggestions + pattern help */
+HQSearch.attach(searchInput, {
+  engine: getEngine,
+  perRow: 8,
+  name: (s) => s.name || "",
+  icon: (s) => `<span class="sugg-letter" style="--svc:${catColor(s.category)}">${HQSearch.esc((s.name || "?")[0])}</span>`,
+  sub: (s) => {
+    const parts = [];
+    parts.push(HQSearch.esc(t(`cat_${s.category}`) || s.category || ""));
+    parts.push(HQSearch.esc(countryLabel(s.country || "global")));
+    if (s.cidr_count) parts.push(`${s.cidr_count} CIDR`);
+    return parts.filter(Boolean).join(" · ");
+  },
+  onpick: (s) => { location.hash = `#/s/${s.slug}`; },
+  onenter: () => {
+    if (location.hash.startsWith("#/s/") || location.hash === "#/about") location.hash = "#/";
+    else renderResults();
+  },
 });
 
 document.querySelectorAll(".lang-sw button").forEach((b) =>

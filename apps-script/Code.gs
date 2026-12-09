@@ -28,11 +28,14 @@
  *   {"action":"approve","id":"s…","token":"…"}
  *
  * ─── THE TOKEN ────────────────────────────────────────────────────
- * Every admin call must carry the secret you set ONCE as a variable:
- *   1. Apps Script editor → Project Settings (⚙) → Script Properties →
- *      add property  API_TOKEN  with a long random value,  OR
- *   2. run  setApiToken("your-long-random-secret")  once from the editor.
- * If API_TOKEN is not set, admin endpoints answer "token_not_configured"
+ * Every admin call must carry the secret token YOU chose. Two ways to
+ * set it — the variable is simplest, the property needs no redeploy:
+ *   1. VARIABLE (default): edit  API_TOKEN  at the top of this file,
+ *      save, then Deploy → Manage deployments → ✏ → New version.
+ *   2. SCRIPT PROPERTY (override, no redeploy): Project Settings (⚙) →
+ *      Script Properties → add  API_TOKEN,  or run
+ *      setApiToken("your-long-random-secret")  once from the editor.
+ * If neither is set, admin endpoints answer "token_not_configured"
  * and public submissions keep working. NEVER put the token in the site
  * frontend — it is only for you (curl / browser / Sheets).
  *
@@ -66,6 +69,14 @@
  */
 
 "use strict";
+
+/* ──────────────── ADMIN TOKEN — set yours here (variable) ─────────
+ * This is YOUR secret for list / get / approve / reject / stats.
+ * Pick something long and random. After editing, redeploy once:
+ * Deploy → Manage deployments → ✏ → New version.
+ * (A Script Property named API_TOKEN overrides this variable and can
+ * be changed any time WITHOUT redeploying.) */
+var API_TOKEN = "myapijawad13securel9082d";
 
 /* ───────────────────────── configuration ───────────────────────── */
 
@@ -184,9 +195,13 @@ function doPost(e) {
 /** Single router for GET + POST. */
 function dispatch(action, p, body) {
   switch (action) {
-    case "ping":
-      return ok({ ok: true, service: "HqNetMan Requests API", version: 2,
+    case "ping": {
+      var propTok = PropertiesService.getScriptProperties().getProperty("API_TOKEN");
+      return ok({ ok: true, service: "HqNetMan Requests API", version: 3,
+                  token_configured: !!(propTok || API_TOKEN),
+                  token_source: propTok ? "script_property" : (API_TOKEN ? "variable" : "none"),
                   endpoints: ["submit(POST)", "verify", "list", "get", "approve", "reject", "stats"] });
+    }
 
     case "submit":
       return handleSubmit(p, body);
@@ -400,7 +415,7 @@ function bumpCounters(fp) {
 /* ───────────────────────── token (admin) ───────────────────────── */
 
 function checkToken(token) {
-  var expected = PropertiesService.getScriptProperties().getProperty("API_TOKEN");
+  var expected = PropertiesService.getScriptProperties().getProperty("API_TOKEN") || API_TOKEN || "";
   if (!expected) return "token_not_configured";
   token = String(token || "");
   if (token.length !== expected.length) return "unauthorized";
@@ -580,4 +595,14 @@ function jsonOut(obj) {
 }
 
 function ok(obj) { return jsonOut(obj); }
-function bad(code) { return jsonOut({ ok: false, error: code }); }
+
+/** Error codes that carry a human-readable hint in the JSON response. */
+var HINTS = {
+  token_not_configured: "Set your admin token: edit the API_TOKEN variable at the top of Code.gs (then redeploy), or add Script Property API_TOKEN.",
+  unauthorized: "Append your admin token, e.g. ?action=list&token=YOUR_TOKEN",
+};
+function bad(code) {
+  var out = { ok: false, error: code };
+  if (HINTS[code]) out.hint = HINTS[code];
+  return jsonOut(out);
+}

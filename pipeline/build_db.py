@@ -1095,6 +1095,7 @@ def main():
         "slug": g["slug"], "rawg_id": g["rawg_id"], "steam_appid": g["steam_appid"],
         "name": g["name"], "aliases": g["aliases"], "genres": g["genres"],
         "package_name": g.get("package_name") or {},
+        "status": (g.get("servers") or {}).get("status", "unknown"),
         "icon": g["icon"], "cover": g["cover"], "release_year": g["release_year"],
         **g["counts"],
     } for g in games]}

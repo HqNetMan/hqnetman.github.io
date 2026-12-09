@@ -1,7 +1,7 @@
 /* CountryBlocks SPA — vanilla JS, hash routing, no build step. */
 "use strict";
 
-const STATE = { q: "", sort: "name" };
+const STATE = { q: "", sort: "name", cap: 120 };
 const $app = document.getElementById("app");
 const mem = {};
 const t = (...a) => I18N.t(...a);
@@ -59,11 +59,21 @@ async function loadIndex() {
   return INDEX;
 }
 
-function matches(c) {
-  const q = norm(STATE.q);
-  if (!q) return true;
-  return q.split(" ").every((tok) => norm([c.name, c.cc]).join(" ").includes(tok));
+/* ---------------- search (HQSearch advanced pattern engine) ---------------- */
+let engine = null;
+function getEngine() {
+  if (engine || !INDEX) return engine;
+  engine = HQSearch.createEngine({
+    docs: INDEX.countries,
+    name: (c) => c.name || "",
+    extra: (c) => [c.cc || ""],
+    filters: (c) => ({ cc: c.cc || "", country: c.name || "" }),
+    boost: (c) => Math.min(15, (c.counts.ipv4 + c.counts.ipv6) / 20000),
+  });
+  return engine;
 }
+
+const PAGE = 120;
 
 function sortList(list) {
   const arr = [...list];
@@ -84,11 +94,11 @@ function featureCards() {
     </div>`).join("");
 }
 
-function cardHTML(c) {
+function cardHTML(c, hi) {
   return `<article class="cc-card" data-cc="${esc(c.cc)}" tabindex="0" role="link" aria-label="${esc(c.name)}">
     <div class="cc-flag">${esc(c.cc)}</div>
     <div style="flex:1;min-width:0">
-      <h3>${esc(c.name)}</h3>
+      <h3>${HQSearch.hlHTML(c.name, hi)}</h3>
       <div class="cc-meta">
         <span><b>${c.counts.ipv4.toLocaleString("en")}</b> v4</span>
         <span><b>${c.counts.ipv6.toLocaleString("en")}</b> v6</span>
@@ -99,7 +109,6 @@ function cardHTML(c) {
 }
 
 function renderHome() {
-  const list = sortList(INDEX.countries.filter(matches));
   const tot4 = INDEX.countries.reduce((a, c) => a + c.counts.ipv4, 0);
   const tot6 = INDEX.countries.reduce((a, c) => a + c.counts.ipv6, 0);
 
@@ -133,18 +142,45 @@ function renderHome() {
         <option value="cidrs" ${STATE.sort === "cidrs" ? "selected" : ""}>${t("sort_cidrs")}</option>
       </select>
     </div>
-    <div class="result-line">${t("results_n", { n: list.length })}</div>
-    <div class="cc-grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></div>${t("empty_q")}</div>`}
-    </div>`;
+    <div class="result-line" id="result-line"></div>
+    <div class="cc-grid" id="grid"></div>`;
 
-  $app.querySelectorAll(".cc-card").forEach((c) => {
+  const sel = document.getElementById("sortsel");
+  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderResults(); });
+  renderResults();
+}
+
+function renderResults() {
+  const res = HQSearch.search(getEngine(), STATE.q);
+  let arr;
+  if (res.scored) arr = res.hits;
+  else arr = sortList(res.hits.map((h) => h.doc)).map((d) => ({ doc: d, hi: undefined }));
+  const total = arr.length;
+  const view = arr.slice(0, STATE.cap);
+
+  let line = t("results_n", { n: total });
+  if (res.scored) line += ` · ${res.ms} ms`;
+  if (res.fuzzyAny) line += ` · <span class="fuzzy-note">${HQSearch.esc(HQSearch.L("fuzzy_note"))}</span>`;
+  if (total > view.length) line += ` · ${HQSearch.esc(HQSearch.L("show_of", { a: view.length, b: total }))}`;
+
+  const lineEl = document.getElementById("result-line");
+  const grid = document.getElementById("grid");
+  if (!lineEl || !grid) return;
+  lineEl.innerHTML = line;
+  grid.innerHTML = `
+    ${view.length ? view.map((h) => cardHTML(h.doc, h.hi)).join("")
+      : `<div class="empty"><div class="big"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i></div>${t("empty_q")}</div>`}
+    ${total > view.length ? `<div class="more-wrap"><button type="button" class="btn-more" id="btn-more"><i class="fa-solid fa-angle-down" aria-hidden="true"></i>${HQSearch.esc(HQSearch.L("load_more"))}</button></div>` : ""}`;
+
+  grid.querySelectorAll(".cc-card").forEach((c) => {
     const go = () => (location.hash = `#/c/${c.dataset.cc}`);
     c.addEventListener("click", go);
     c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
-  const sel = document.getElementById("sortsel");
-  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderHome(); });
+  document.getElementById("btn-more")?.addEventListener("click", () => {
+    STATE.cap += PAGE;
+    renderResults();
+  });
 }
 
 /* ---------------- detail ---------------- */
@@ -307,14 +343,30 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchDebounce);
   searchDebounce = setTimeout(() => {
     STATE.q = searchInput.value;
-    if (!location.hash.startsWith("#/c/")) { if (location.hash === "#/about") location.hash = "#/"; else if (location.hash === "#/" || !location.hash) renderHome(); }
-    else location.hash = "#/";
+    STATE.cap = PAGE;
+    if (location.hash === "#/about") { location.hash = "#/"; return; }
+    if (location.hash.startsWith("#/c/")) location.hash = "#/";
+    else renderResults();
   }, 180);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== searchInput) {
     e.preventDefault(); searchInput.focus();
   }
+});
+
+/* advanced search suggestions + pattern help */
+HQSearch.attach(searchInput, {
+  engine: getEngine,
+  perRow: 8,
+  name: (c) => c.name || "",
+  icon: (c) => `<span class="sugg-letter cc">${HQSearch.esc(c.cc || "")}</span>`,
+  sub: (c) => `<b>${(c.counts.ipv4 || 0).toLocaleString("en")}</b> v4 · <b>${(c.counts.ipv6 || 0).toLocaleString("en")}</b> v6`,
+  onpick: (c) => { location.hash = `#/c/${c.cc}`; },
+  onenter: () => {
+    if (location.hash.startsWith("#/c/") || location.hash === "#/about") location.hash = "#/";
+    else renderResults();
+  },
 });
 
 document.querySelectorAll(".lang-sw button").forEach((b) =>

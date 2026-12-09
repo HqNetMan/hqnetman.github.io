@@ -1,7 +1,7 @@
 /* GameNetDB SPA — vanilla JS, hash routing, no build step. */
 "use strict";
 
-const STATE = { q: "", genre: null, status: null, sort: "name" };
+const STATE = { q: "", genre: null, status: null, sort: "name", cap: 60 };
 const $app = document.getElementById("app");
 const mem = {}; // in-memory response cache
 const t = (...a) => I18N.t(...a);
@@ -112,15 +112,40 @@ async function loadIndex() {
   return INDEX;
 }
 
-/* ---------------- matching ---------------- */
-function matches(g) {
-  const q = norm(STATE.q);
-  if (STATE.genre && !(g.genres || []).includes(STATE.genre)) return false;
-  if (STATE.status && g.status !== STATE.status) return false;
-  if (!q) return true;
-  const hay = norm([g.name, ...(g.aliases || []), g.slug, g.steam_appid || "", g.rawg_id || "",
-    ...Object.entries(g.package_name || {}).flat()].join(" "));
-  return q.split(" ").every((tok) => hay.includes(tok));
+/* ---------------- search (HQSearch advanced pattern engine) ---------------- */
+let engine = null;
+function getEngine() {
+  if (engine || !INDEX) return engine;
+  engine = HQSearch.createEngine({
+    docs: INDEX,
+    name: (g) => g.name || "",
+    extra: (g) => [
+      ...(g.aliases || []), g.slug || "",
+      g.steam_appid || "", g.rawg_id || "",
+      ...Object.keys(g.package_name || {}), ...Object.values(g.package_name || {}),
+      ...(g.genres || []), g.release_year || "",
+    ],
+    filters: (g) => ({
+      platform: Object.keys(g.package_name || {}),
+      appid: g.steam_appid ? String(g.steam_appid) : undefined,
+      rawg: g.rawg_id ? String(g.rawg_id) : undefined,
+      status: g.status,
+      genre: g.genres || [],
+    }),
+    boost: (g) => (g.pop_count || 0) / 300,
+  });
+  return engine;
+}
+
+const PAGE = 60; // cards per batch — never render 54k nodes at once
+
+/** Query search + chip filters. Empty query → doc order (the sort selector rules). */
+function currentHits() {
+  const res = HQSearch.search(getEngine(), STATE.q);
+  let hits = res.hits;
+  if (STATE.genre) hits = hits.filter((h) => (h.doc.genres || []).includes(STATE.genre));
+  if (STATE.status) hits = hits.filter((h) => (h.doc.status || "unknown") === STATE.status);
+  return { res, hits };
 }
 
 function sortGames(list) {
@@ -138,7 +163,7 @@ function statusInfo(code) {
 }
 
 /* ---------------- views ---------------- */
-function cardHTML(g) {
+function cardHTML(g, hi) {
   const st = statusInfo(g.status);
   const cover = g.cover
     ? `<img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.ph').style.display='flex'">`
@@ -153,7 +178,7 @@ function cardHTML(g) {
       ${icon}
     </div>
     <div class="card-body">
-      <h3>${esc(g.name)}</h3>
+      <h3>${HQSearch.hlHTML(g.name, hi)}</h3>
       <div class="meta-row">
         ${g.steam_appid ? `<span class="appid-pill">appid ${g.steam_appid}</span>` : ""}
         <span>${esc((g.genres || [])[0] || "")}</span>
@@ -175,9 +200,8 @@ function featureCards() {
 const FEAT_ICONS = { 1: "fa-magnifying-glass", 2: "fa-crosshairs", 3: "fa-display", 4: "fa-wave-square", 5: "fa-code", 6: "fa-plus" };
 
 function renderHome() {
-  const list = sortGames(INDEX.filter(matches));
   const genres = [...new Set(INDEX.flatMap((g) => g.genres || []))].sort();
-  const statuses = [...new Set(INDEX.map((g) => g.status))];
+  const statuses = [...new Set(INDEX.map((g) => g.status || "unknown"))];
   const total = INDEX.reduce((a, g) => a + g.cidr_count, 0);
   const pops = INDEX.reduce((a, g) => a + g.pop_count, 0);
   const gen = mem["data/index.json"]?.generated_at || lsIndex()?.generated_at;
@@ -221,28 +245,61 @@ function renderHome() {
         <option value="cidrs" ${STATE.sort === "cidrs" ? "selected" : ""}>${t("sort_cidrs")}</option>
       </select>
     </div>
-    <div class="result-line">${t("results_n", { n: list.length })}</div>
-    <div class="grid">
-      ${list.length ? list.map(cardHTML).join("") : `<div class="empty"><div class="big"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></div>${t("empty_q")} ${addGameLink("empty_q_link")}.</div>`}
-    </div>`;
+    <div class="result-line" id="result-line"></div>
+    <div class="grid" id="grid"></div>`;
 
   bindHomeEvents();
+  renderResults();
+}
+
+/** Re-renders ONLY the result line + grid (fast path for typing/filtering). */
+function renderResults() {
+  const { res, hits } = currentHits();
+  let arr;
+  if (res.scored) arr = hits;                                  // relevance order
+  else arr = sortGames(hits.map((h) => h.doc)).map((d) => ({ doc: d, hi: undefined }));
+  const total = arr.length;
+  const view = arr.slice(0, STATE.cap);
+
+  let line = t("results_n", { n: total });
+  if (res.scored) line += ` · ${res.ms} ms`;
+  if (res.fuzzyAny) line += ` · <span class="fuzzy-note">${HQSearch.esc(HQSearch.L("fuzzy_note"))}</span>`;
+  if (total > view.length) line += ` · ${HQSearch.esc(HQSearch.L("show_of", { a: view.length, b: total }))}`;
+
+  const lineEl = document.getElementById("result-line");
+  const grid = document.getElementById("grid");
+  if (!lineEl || !grid) return;
+  lineEl.innerHTML = line;
+  grid.innerHTML = `
+    ${view.length ? view.map((h) => cardHTML(h.doc, h.hi)).join("")
+      : `<div class="empty"><div class="big"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></div>${t("empty_q")} ${addGameLink("empty_q_link")}.</div>`}
+    ${total > view.length ? `<div class="more-wrap"><button type="button" class="btn-more" id="btn-more"><i class="fa-solid fa-angle-down" aria-hidden="true"></i>${HQSearch.esc(HQSearch.L("load_more"))}</button></div>` : ""}`;
+
+  bindResults();
+}
+
+function bindResults() {
+  const gridEl = document.getElementById("grid");
+  gridEl.querySelectorAll(".card").forEach((c) => {
+    const go = () => (location.hash = `#/g/${c.dataset.slug}`);
+    c.addEventListener("click", go);
+    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  document.getElementById("btn-more")?.addEventListener("click", () => {
+    STATE.cap += PAGE;
+    renderResults();
+  });
+  bindCopy();
 }
 
 function bindHomeEvents() {
   document.getElementById("btn-anon")?.addEventListener("click", () => window.HQSubmit?.open("game"));
   $app.querySelectorAll(".chip[data-genre]").forEach((b) =>
-    b.addEventListener("click", () => { STATE.genre = b.dataset.genre || null; renderHome(); }));
+    b.addEventListener("click", () => { STATE.genre = b.dataset.genre || null; renderResults(); }));
   $app.querySelectorAll(".chip[data-status]").forEach((b) =>
-    b.addEventListener("click", () => { STATE.status = STATE.status === b.dataset.status ? null : b.dataset.status; renderHome(); }));
+    b.addEventListener("click", () => { STATE.status = STATE.status === b.dataset.status ? null : b.dataset.status; renderResults(); }));
   const sel = document.getElementById("sortsel");
-  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderHome(); });
-  $app.querySelectorAll(".card").forEach((c) => {
-    const go = () => (location.hash = `#/g/${c.dataset.slug}`);
-    c.addEventListener("click", go);
-    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-  });
-  bindCopy();
+  sel?.addEventListener("change", () => { STATE.sort = sel.value; renderResults(); });
 }
 
 /* ---------------- detail ---------------- */
@@ -438,7 +495,10 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchDebounce);
   searchDebounce = setTimeout(() => {
     STATE.q = searchInput.value;
-    if (!location.hash.startsWith("#/g/")) { if (location.hash === "#/about") location.hash = "#/"; else if (location.hash === "#/" || !location.hash) renderHome(); }
+    STATE.cap = PAGE;
+    if (location.hash === "#/about") { location.hash = "#/"; return; }
+    if (!location.hash || location.hash === "#/") renderResults();
+    else if (!location.hash.startsWith("#/g/")) renderResults();
     else location.hash = "#/";
   }, 180);
 });
@@ -446,6 +506,29 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== searchInput) {
     e.preventDefault(); searchInput.focus();
   }
+});
+
+/* advanced search suggestions + pattern help (shared engine UI) */
+HQSearch.attach(searchInput, {
+  engine: getEngine,
+  perRow: 8,
+  name: (g) => g.name || "",
+  icon: (g) => g.icon
+    ? `<img src="${esc(g.icon)}" alt="">`
+    : '<i class="fa-solid fa-gamepad" aria-hidden="true"></i>',
+  sub: (g) => {
+    const parts = [];
+    if (g.steam_appid) parts.push(`appid ${g.steam_appid}`);
+    if ((g.genres || [])[0]) parts.push(HQSearch.esc(g.genres[0]));
+    const pkg = Object.values(g.package_name || {})[0];
+    if (pkg) parts.push(`<code>${HQSearch.esc(pkg)}</code>`);
+    return parts.join(" · ");
+  },
+  onpick: (g) => { location.hash = `#/g/${g.slug}`; },
+  onenter: () => {
+    if (location.hash.startsWith("#/g/") || location.hash === "#/about") location.hash = "#/";
+    else renderResults();
+  },
 });
 
 document.querySelectorAll(".lang-sw button").forEach((b) =>
